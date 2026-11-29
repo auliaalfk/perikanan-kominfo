@@ -147,10 +147,6 @@ def theme_css(css):
 
 
 # ============================================================ STYLE
-_NAV_ICONS = "\n".join(
-    f'[data-testid="stSidebar"] [role="radiogroup"]:has(> label:nth-child(8)) > label:nth-child({i + 1})::before '
-    f'{{ -webkit-mask-image: {_mask(n)}; mask-image: {_mask(n)}; }}' for i, n in enumerate(PAGE_ICONS))
-
 _STYLE = r"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
@@ -259,8 +255,6 @@ div[data-baseweb="popover"] li:hover, div[data-baseweb="popover"] li[aria-select
     border-radius: 10px !important; font-weight: 700 !important; min-height: 2.6rem; }
 .stButton > button p, .stDownloadButton > button p { color: inherit !important; font-weight: 700 !important; }
 .stButton > button:hover { filter: brightness(1.08); }
-<<<<<<< Updated upstream
-=======
 [data-testid="stSidebar"] [class*="st-key-side_nav_"] button { background: transparent !important; border: 0 !important;
     border-radius: 10px !important; min-height: 44px !important; justify-content: flex-start !important;
     padding: 0 14px !important; text-align: left !important; color: rgba(255,255,255,.82) !important; }
@@ -277,7 +271,6 @@ __ACTIVE_THEME__
     -webkit-mask-size: contain; mask-size: contain; }
 __NAV_ICONS__
 .theme-label { color: rgba(255,255,255,.64) !important; font-size: .68rem; font-weight: 600; margin: 4px 0 6px; }
->>>>>>> Stashed changes
 .stDownloadButton > button { background: transparent !important; color: __ACCENT__ !important; border: 1px solid __ACCENT__ !important; }
 .stDownloadButton > button:hover { background: __INSIGHT_BG__ !important; filter: none; }
 
@@ -430,9 +423,6 @@ a.rks-btn svg { color: __BTN_TX__ !important; }
 </style>
 """
 _df_dark = "[data-testid='stDataFrame'] > div { filter: invert(.92) hue-rotate(180deg); }" if S["theme"] == "dark" else ""
-<<<<<<< Updated upstream
-st.markdown(theme_css(_STYLE.replace("__NAV_ICONS__", _NAV_ICONS).replace("__DF_DARK__", _df_dark)
-=======
 _nav_name = S.get("nav", PAGES[0])
 _nav_idx = PAGES.index(_nav_name) if _nav_name in PAGES else 0
 _active_nav_css = (f'[data-testid="stSidebar"] .st-key-side_nav_{_nav_idx} button {{'
@@ -448,7 +438,6 @@ _active_theme_css = (f'[data-testid="stSidebar"] .st-key-theme_{S["theme"]} butt
                      ' color: #07456A !important; -webkit-text-fill-color: #07456A !important; }')
 st.markdown(theme_css(_STYLE.replace("__ACTIVE_NAV__", _active_nav_css).replace("__ACTIVE_THEME__", _active_theme_css)
                       .replace("__DF_DARK__", _df_dark).replace("__NAV_ICONS__", _nav_icons_css)
->>>>>>> Stashed changes
                       .replace("__SCHEME__", "dark" if S["theme"] == "dark" else "light")), unsafe_allow_html=True)
 
 
@@ -616,6 +605,15 @@ def toggle_theme():
     n = "light" if S["theme"] == "dark" else "dark"
     S["theme"] = n
     S["theme_radio"] = n
+
+
+def select_theme(theme):
+    S["theme"] = theme
+    S["theme_radio"] = theme
+
+
+def select_page(page):
+    S["nav"] = page
 
 
 def clean_fact(df):
@@ -1131,18 +1129,9 @@ if not S["entered"]:
 with st.sidebar:
     st.markdown(f'<div class="sb-brand"><div class="sb-mark">{svg("fish", 22)}</div><div><b>Perikanan Jatim</b>'
                 '<small>Dashboard Budidaya</small></div></div>', unsafe_allow_html=True)
-<<<<<<< Updated upstream
-    S["theme_radio"] = S["theme"]  # selalu sinkron dengan tema aktif (juga setelah diubah dari landing)
-    st.radio("Tampilan", ["light", "dark"], format_func=lambda x: "Light" if x == "light" else "Dark",
-             horizontal=True, key="theme_radio", label_visibility="collapsed",
-             on_change=lambda: S.update(theme=S["theme_radio"]))
-    st.markdown('<div class="nav-label">Menu utama</div>', unsafe_allow_html=True)
-    page = st.radio("Menu", PAGES, label_visibility="collapsed", key="nav")
-=======
     st.markdown('<div class="theme-label">Mode tampilan</div>', unsafe_allow_html=True)
     theme_cols = st.columns(2, gap="small")
     for col, name, label in ((theme_cols[0], "light", "Light"), (theme_cols[1], "dark", "Dark")):
-        active = S["theme"] == name
         sbtn(col, label, key=f"theme_{name}",
              help=f"Aktifkan mode {label.lower()}", type="tertiary",
              on_click=select_theme, args=(name,))
@@ -1154,7 +1143,6 @@ with st.sidebar:
              type="tertiary",
              on_click=select_page, args=(name,))
     page = S["nav"]
->>>>>>> Stashed changes
     st.markdown(f'<div class="side-status"><div class="ss-h"><span class="live-dot"></span>Data tersinkronisasi</div>'
                 f'<p><span>Sumber</span><b>{base_src}</b></p>'
                 f'<p><span>Tahun data</span><b>{(str(years[0]) + "–" + str(years[-1])) if years else "-"}</b></p>'
@@ -1488,15 +1476,63 @@ if pi == 2:
         cmap = {names[i]: CAT_LIVELY[i % len(CAT_LIVELY)] for i in ids}
         n_total = feat_raw[feat_raw.tahun == ty].kabupaten.nunique()
         n_cl = d.kabupaten.nunique()
-        insight(f"<b>Cara membaca:</b> {n_cl} dari {n_total} wilayah pada {ty} dikelompokkan menjadi "
-                f"<b>{len(ids)} tipologi</b> berdasarkan kemiripan produksi, RTP, pembudidaya, luas lahan, dan produksi pembesaran. "
-                "Wilayah dalam satu tipologi memiliki karakter budidaya yang mirip sehingga bisa diberi kebijakan serupa.")
+        special_mask = d["label_klaster"].astype(str).str.contains(
+            "outlier struktural", case=False, na=False)
+        special_ids = set(d.loc[special_mask, "klaster"].unique())
+        special_regions = sorted(d.loc[special_mask, "kabupaten"].dropna().astype(str).unique())
+        insight(f"<b>Tipologi wilayah {ty}:</b> {n_cl} dari {n_total} wilayah terklasifikasi dalam "
+                f"{len(ids)} tipologi, berdasarkan indikator produksi, rumah tangga perikanan (RTP), jumlah pembudidaya, luas lahan, dan hasil pembesaran. "
+                "Warna yang sama menunjukkan kemiripan karakteristik, bukan kedekatan geografis.")
         if CL["uncl"]:
             insight(f"<b>{len(CL['uncl'])} wilayah belum masuk klaster</b> pada {ty} karena datanya belum lengkap "
                     f"(salah satu/lebih dari: produksi menurut media, RTP, pembudidaya, luas lahan, produksi pembesaran kosong): "
                     f"<b>{', '.join(CL['uncl'])}</b>.<br>", warn=True)
-        cols = st.columns(len(ids))
         vk = "total_pembesaran" if "total_pembesaran" in CL["prof"] else CL["prof"].columns[0]
+        cluster_eval = read_report("clustering_eval.csv")
+        selected_eval = (cluster_eval.loc[cluster_eval["dipilih"].fillna(False)]
+                         if cluster_eval is not None
+                         and {"dipilih", "k", "silhouette"}.issubset(cluster_eval.columns) else None)
+
+        main_sizes = d.groupby("klaster")["kabupaten"].nunique()
+        main_sizes = main_sizes.loc[~main_sizes.index.isin(special_ids)]
+        if not main_sizes.empty:
+            largest_id = main_sizes.idxmax()
+            largest_n = int(main_sizes.loc[largest_id])
+            summary = (f"Kelompok dengan jumlah wilayah terbanyak adalah <b>{_esc(str(names[largest_id]))}</b> "
+                       f"({largest_n} dari {n_cl} wilayah terklasifikasi, {largest_n / max(n_cl, 1):.0%}).")
+            prod_col = next((c for c in ("total_pembesaran", "produksi_ton")
+                             if c in CL["prof"] and CL["prof"][c].notna().any()), None)
+            if prod_col:
+                prod_means = CL["prof"].loc[
+                    ~CL["prof"].index.isin(special_ids), prod_col].dropna()
+                if not prod_means.empty:
+                    productive_id = prod_means.idxmax()
+                    prod_label = ("produksi pembesaran" if prod_col == "total_pembesaran"
+                                  else "produksi menurut media")
+                    prod_value = f"{float(prod_means.loc[productive_id]):,.0f}".replace(",", ".")
+                    summary += (f" Rata-rata {prod_label} tertinggi di antara {len(main_sizes)} kelompok utama tercatat pada "
+                                f"<b>{_esc(str(names[productive_id]))}</b> "
+                                f"({prod_value} ton per kabupaten/kota).")
+            insight(f"<b>Ringkasan hasil {ty}:</b> {summary}")
+
+        if selected_eval is not None and len(selected_eval) == 1:
+            chosen_eval = selected_eval.iloc[0]
+            silhouette = float(chosen_eval["silhouette"])
+            silhouette_label = f"{silhouette:.3f}".replace(".", ",")
+            if silhouette > 0.5:
+                separation = "pemisahan antarkelompok relatif jelas"
+            elif silhouette >= 0.25:
+                separation = "karakteristik sebagian wilayah masih beririsan"
+            else:
+                separation = "pemisahan antarkelompok masih lemah"
+            quality = (f"Nilai silhouette <b>{silhouette_label}</b>; {separation}. "
+                       "Tipologi ini menggambarkan kemiripan umum, bukan batas kategori yang tegas.")
+            if special_regions:
+                quality += (f" Terdapat {int(chosen_eval['k'])} kelompok utama dan segmen khusus untuk "
+                            f"<b>{_esc(', '.join(special_regions))}</b>.")
+            insight(f"<b>Catatan interpretasi:</b> {quality}")
+
+        cols = st.columns(len(ids))
         for col, i in zip(cols, ids):
             g = d[d.klaster == i]
             contoh = ", ".join(g.sort_values(vk, ascending=False).kabupaten.head(3))
@@ -1564,20 +1600,38 @@ if pi == 2:
         if CL["uncl"]:
             st.markdown("**Wilayah belum terklasifikasi:** " + ", ".join(CL["uncl"]))
         with st.expander("Detail metodologi (untuk analis)"):
-            ev = read_report("clustering_eval.csv")
-            if ev is not None and "silhouette" in ev:
-                best = ev.loc[ev.silhouette.idxmax()]
-                c = st.columns(3)
-                c[0].metric("Jumlah tipologi (k)", int(best["k"]))
-                c[1].metric("Silhouette", f"{best['silhouette']:.3f}", help=">0.5 kuat, 0.25–0.5 sedang, <0.25 lemah")
-                c[2].metric("Wilayah-tahun terklasifikasi", len(clu))
-                fig = go.Figure(go.Scatter(x=ev.k, y=ev.silhouette, mode="lines+markers", line=dict(color="#0077B6", width=3)))
-                fig.update_layout(title="<b>Pemilihan k (silhouette)</b>", xaxis_title="k", yaxis_title="silhouette", height=320)
-                show(fig)
+            ev = cluster_eval
+            if ev is not None and {"k", "silhouette"}.issubset(ev.columns):
+                selected = ev.loc[ev["dipilih"].fillna(False)] if "dipilih" in ev else ev.iloc[0:0]
+                if len(selected) == 1:
+                    chosen = selected.iloc[0]
+                    k_chosen = int(chosen["k"])
+                    c = st.columns(3)
+                    c[0].metric("Klaster K-Means terpilih (k)", k_chosen)
+                    c[1].metric("Silhouette k terpilih", f"{chosen['silhouette']:.3f}",
+                                help=">0.5 kuat, 0.25–0.5 sedang, <0.25 lemah")
+                    c[2].metric("Wilayah-tahun terklasifikasi", len(clu))
+                    fig = go.Figure(go.Scatter(x=ev.k, y=ev.silhouette, mode="lines+markers",
+                                               line=dict(color="#0077B6", width=3), name="Kandidat k"))
+                    fig.add_trace(go.Scatter(x=[k_chosen], y=[chosen["silhouette"]], mode="markers",
+                                             marker=dict(color="#F4744A", size=13, symbol="star"),
+                                             name="k terpilih"))
+                    fig.update_layout(title="<b>Pemilihan k (silhouette)</b>", xaxis_title="k",
+                                      yaxis_title="silhouette", height=320)
+                    show(fig)
+                    visible_note = f"Dashboard menampilkan {len(ids)} tipologi"
+                    visible_note += (f", termasuk segmen khusus ({_esc(', '.join(special_regions))}) di luar K-Means."
+                                     if special_regions else ".")
+                    st.caption(f"Model memilih k={k_chosen} klaster utama. {visible_note}")
+                    st.caption("Pemilihan k mempertimbangkan ukuran minimum klaster dan stabilitas bootstrap; "
+                               "dari kandidat yang lolos dipilih k terbesar yang silhouette-nya masih dalam toleransi "
+                               "terhadap skor tertinggi. Evaluasi dilakukan pada ruang fitur penuh; PCA 2D hanya "
+                               "digunakan untuk visualisasi.")
+                else:
+                    st.warning("Evaluasi tidak memiliki tepat satu baris k terpilih (kolom `dipilih`). "
+                               "Jalankan ulang proses klasterisasi untuk memperbarui hasil evaluasi.")
             else:
                 st.caption("Metrik evaluasi klasterisasi belum tersedia.")
-            st.caption("Metode: variabel distandarkan, direduksi dengan PCA 2 dimensi, lalu dikelompokkan dengan K-Means. "
-                       "Nama tipologi ditentukan oleh aturan ambang pada proses klasterisasi.")
 
 
 # ============================================================ 4. KOMODITAS & NILAI
