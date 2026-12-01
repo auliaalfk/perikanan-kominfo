@@ -53,4 +53,4 @@ python -m pip install -r requirements.txt
 ## Catatan
 - Folder `data/raw/` dibuat kosong karena file Excel asli belum disertakan dalam template ZIP ini. Salin 46 file asli ke folder tersebut setelah ekstraksi.
 - Periksa nama dan tipe kolom terlebih dahulu sebelum memilih fitur/target untuk clustering atau regresi.
-- Hasil analisis perlu divalidasi sebelum digunakan untuk kesimpulan.
+- Hasil analisis perlu divalidasi sebelum digunakan untuk kesimpulan
