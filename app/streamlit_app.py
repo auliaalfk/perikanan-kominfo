@@ -232,20 +232,41 @@ __NAV_ICONS__
 section[data-testid="stSidebar"] .stButton button, section[data-testid="stSidebar"] .stButton button * { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-size: .8rem !important; font-weight: 600 !important; }
 
 /* ---------- input ---------- */
+[data-testid="stSelectbox"] [role="group"],
+[data-testid="stMultiSelect"] [role="group"] {
+    background: __INPUT_BG__ !important; border: 1px solid __INPUT_BD__ !important; border-radius: 8px !important;
+    color: __INPUT_TX__ !important; font-family: 'DM Sans', sans-serif !important; }
+[data-testid="stSelectbox"] [role="group"] *,
+[data-testid="stMultiSelect"] [role="group"] input,
+[data-testid="stMultiSelect"] [role="group"] button {
+    color: __INPUT_TX__ !important; font-family: 'DM Sans', sans-serif !important; }
+[data-testid="stMultiSelect"] [role="group"] input::placeholder { color: __TEXT_MUTED__ !important; opacity: 1; }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div,
 div[data-baseweb="select"] > div, div[data-baseweb="input"] > div, div[data-baseweb="base-input"] {
-    background-color: __INPUT_BG__ !important; border: 1px solid __INPUT_BD__ !important; border-radius: 8px !important; }
-div[data-baseweb="select"] * { color: __INPUT_TX__ !important; }
-ul[data-testid="stSelectboxVirtualDropdown"] { background-color: __INPUT_BG__ !important; }
-ul[data-testid="stSelectboxVirtualDropdown"] li { color: __INPUT_TX__ !important; }
+    background: __INPUT_BG__ !important; border: 1px solid __INPUT_BD__ !important; border-radius: 8px !important; }
+[data-testid="stSelectbox"] [data-baseweb="select"] *,
+[data-testid="stMultiSelect"] [data-baseweb="select"] *,
+div[data-baseweb="select"] * { color: __INPUT_TX__ !important; font-family: 'DM Sans', sans-serif !important; }
 button[kind="pills"] { background-color: __INPUT_BG__ !important; color: __INPUT_TX__ !important; border: 1px solid __INPUT_BD__ !important; }
 button[kind="pills"][aria-selected="true"] { background-color: __ACCENT__ !important; color: __BTN_TX__ !important; }
 [data-testid="stAppViewContainer"] .stTextInput input, [data-testid="stAppViewContainer"] .stNumberInput input,
 [data-testid="stAppViewContainer"] .stTextArea textarea { background-color: __INPUT_BG__ !important; color: __INPUT_TX__ !important; border: 1px solid __INPUT_BD__ !important; }
-[data-testid="stAppViewContainer"] .stMultiSelect span[data-baseweb="tag"] { background-color: __ACCENT__ !important; color: __BTN_TX__ !important; }
-[data-testid="stAppViewContainer"] .stMultiSelect span[data-baseweb="tag"] * { color: __BTN_TX__ !important; }
-div[data-baseweb="popover"] > div, div[data-baseweb="popover"] ul[role="listbox"], div[data-baseweb="menu"] { background-color: __INPUT_BG__ !important; }
-div[data-baseweb="popover"] li, div[data-baseweb="popover"] li * { color: __INPUT_TX__ !important; background-color: transparent !important; }
-div[data-baseweb="popover"] li:hover, div[data-baseweb="popover"] li[aria-selected="true"] { background-color: __INSIGHT_BG__ !important; }
+[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] span[data-baseweb="tag"] { background-color: __ACCENT__ !important; color: __BTN_TX__ !important; }
+[data-testid="stAppViewContainer"] [data-testid="stMultiSelect"] span[data-baseweb="tag"] * { color: __BTN_TX__ !important; }
+div[data-baseweb="popover"], div[data-baseweb="popover"] > div, div[data-baseweb="popover"] [role="listbox"],
+[role="listbox"], div[data-baseweb="popover"] [data-baseweb="menu"], div[data-baseweb="menu"],
+ul[data-testid="stSelectboxVirtualDropdown"] {
+    background-color: __INPUT_BG__ !important; color: __INPUT_TX__ !important; font-family: 'DM Sans', sans-serif !important; }
+div[data-baseweb="popover"] li, [role="listbox"] li, [role="listbox"] [role="option"],
+div[data-baseweb="popover"] [role="option"], div[data-baseweb="popover"] li *,
+div[data-baseweb="popover"] [role="option"] *,
+ul[data-testid="stSelectboxVirtualDropdown"] li {
+    color: __INPUT_TX__ !important; background-color: transparent !important; font-family: 'DM Sans', sans-serif !important; }
+div[data-baseweb="popover"] li:hover, [role="listbox"] li:hover, [role="listbox"] [role="option"]:hover,
+div[data-baseweb="popover"] [role="option"]:hover, [role="listbox"] [aria-selected="true"],
+div[data-baseweb="popover"] [aria-selected="true"] {
+    background-color: __INSIGHT_BG__ !important; color: __INPUT_TX__ !important; }
 [data-testid="stSlider"] [data-testid="stSliderThumbValue"], [data-testid="stSlider"] [data-testid="stSliderThumbValue"] * { color: #F4744A !important; font-weight: 800; }
 [data-testid="stSlider"] [role="slider"] { background-color: #F4744A !important; }
 [data-testid="stSlider"] [data-testid="stTickBarMin"], [data-testid="stSlider"] [data-testid="stTickBarMax"] { color: __TEXT_MUTED__ !important; }
@@ -414,6 +435,7 @@ __DF_DARK__
 .rks-b .rc span { padding: 3px 11px; border-radius: 14px; background: __CARD_BG__; border: 1px solid __INSIGHT_BD__; font-size: .72rem; font-weight: 600; color: __HEADING__ !important; }
 a.rks-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; background: __ACCENT__; color: __BTN_TX__ !important;
     font-weight: 700; font-size: .84rem; text-decoration: none !important; white-space: nowrap; }
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] a.rks-btn { color: __BTN_TX__ !important; }
 a.rks-btn:hover { filter: brightness(1.08); }
 a.rks-btn svg { color: __BTN_TX__ !important; }
 .rks-lnk { color: __ACCENT__ !important; font-weight: 700; text-decoration: none; }
@@ -1133,7 +1155,7 @@ with st.sidebar:
     theme_cols = st.columns(2, gap="small")
     for col, name, label in ((theme_cols[0], "light", "Light"), (theme_cols[1], "dark", "Dark")):
         sbtn(col, label, key=f"theme_{name}",
-             help=f"Aktifkan mode {label.lower()}", type="tertiary",
+             type="tertiary",
              on_click=select_theme, args=(name,))
     st.markdown('<div class="nav-label">Menu utama</div>', unsafe_allow_html=True)
     if S.get("nav") not in PAGES:
@@ -1902,6 +1924,9 @@ if pi == 5:
             except Exception:
                 return None
         best = ev[ev.dataset == main].sort_values("cv_r2_mean", ascending=False).iloc[0]
+        best_model = str(best["model"])
+        model_type = re.search(r"\(([^()]*)\)\s*$", best_model)
+        best_model_label = model_type.group(1) if model_type else best_model
         elastisitas = 1.0
         if "coef" in best.index and pd.notna(best["coef"]):
             elastisitas = float(best["coef"])
@@ -1937,9 +1962,9 @@ if pi == 5:
         )
         c3.metric(
             "Model Terbaik",
-            best["model"],
+            best_model_label,
             help=(
-                f"{best['model']} dipilih karena {alasan_model}. "
+                f"{best_model} dipilih karena {alasan_model}. "
                 "Model ini paling baik menjelaskan hubungan volume dan nilai produksi "
                 "pada data historis yang tersedia."
             ),
