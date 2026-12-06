@@ -73,14 +73,14 @@ px.defaults.color_continuous_scale = SEQ_OCEAN
 MODE_UPSERT = "Tambah/perbarui data lama (UPSERT)"
 MODE_REPLACE = "Ganti seluruh data (hanya upload)"
 PAGES = ["Beranda Utama", "Peta", "Tipologi Wilayah", "Komoditas & Nilai", "Profil Wilayah",
-         "Analisis Regresi", "Upload Data", "Metadata"]
+         "Proyeksi & Simulasi", "Upload Data", "Metadata"]
 PAGE_ICONS = ["wave", "map", "grid", "fish", "pin", "chart", "upload", "book"]
 HERO = [("Ringkasan Perikanan Budidaya Jawa Timur", "Ringkasan umum kondisi perikanan budidaya melalui indikator utama, perkembangan produksi, dan kontribusi wilayah di Jawa Timur."),
         ("Peta Sebaran Wilayah", "Menampilkan persebaran produksi, nilai ekonomi, dan karakteristik perikanan budidaya pada setiap kabupaten dan kota di Jawa Timur."),
         ("Tipologi Wilayah", "Mengelompokkan kabupaten dan kota di Jawa Timur berdasarkan kemiripan karakteristik dan indikator perikanan budidaya."),
         ("Komoditas & Nilai Produksi", "Menampilkan komoditas perikanan budidaya, volume produksi, serta nilai ekonomi berdasarkan wilayah di Jawa Timur."),
         ("Profil & Perbandingan Wilayah", "Menelusuri karakteristik wilayah dan membandingkan capaian indikator perikanan budidaya antarwilayah di Jawa Timur."),
-        ("Analisis Produksi dan Simulasi Skenario", "Menganalisis keterkaitan antarindikator produksi serta mengeksplorasi dampak perubahan melalui simulasi skenario."),
+        ("Proyeksi & Simulasi Produksi", "Menganalisis keterkaitan antarindikator produksi serta mengeksplorasi dampak perubahan melalui simulasi skenario."),
         ("Pembaruan Data", "Unggah data resmi terbaru dan pantau proses integrasinya ke dalam dashboard."),
         ("Metadata & Transparansi Data", "Mengenal sumber, definisi, cakupan, dan proses pengolahan data yang digunakan dalam dashboard.")]
 S = st.session_state
@@ -329,8 +329,8 @@ __NAV_ICONS__
 [data-testid="stHorizontalBlock"]:has(> [data-testid="column"]:nth-child(6)) .kpi .d { font-size: .72rem; line-height: 1.4; font-weight: 500; letter-spacing: -.01em; }
 @media (max-width: 1100px) { [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(6)) .kpi,
     [data-testid="stHorizontalBlock"]:has(> [data-testid="column"]:nth-child(6)) .kpi { height: auto; min-height: 148px; } }
-.kpi.kc { padding: 12px 14px 10px; }
-.kpi.kc .l { min-height: 0; margin-bottom: 2px; }
+.kpi.kc { padding: 12px 14px 10px; min-height: 236px; }
+.kpi.kc .l { min-height: 2.6em; margin-bottom: 2px; }
 .kpi.kc .v { font-size: 1.12rem; margin: 3px 0 6px; }
 .kpi.kc .d { font-size: .72rem; line-height: 1.45; font-weight: 500; }
 [data-testid="stHorizontalBlock"]:not(:has(> [data-testid="stColumn"]:nth-child(4))):not(:has(> [data-testid="column"]:nth-child(4))) { gap: 1.25rem !important; }
@@ -339,12 +339,17 @@ __NAV_ICONS__
     box-shadow: 0 5px 18px rgba(14,72,100,.035); min-height: 112px; }
 [data-testid="stMetricValue"] { color: __HEADING__ !important; font-family: Manrope, sans-serif; font-weight: 800; }
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * { color: __TEXT_MUTED__ !important; }
-.insight, .warn { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border-radius: 8px; margin: 14px 0; font-size: .88rem; line-height: 1.55; }
+.insight, .warn, .ok, .err { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border-radius: 8px; margin: 14px 0; font-size: .88rem; line-height: 1.55; }
 .insight { background: __INSIGHT_BG__ !important; color: __INSIGHT_TX__ !important; border: 1px solid __INSIGHT_BD__; border-left: 3px solid __INSIGHT_BR__; }
+.ok { background: rgba(21,148,104,.13) !important; color: __TEXT__ !important; border: 1px solid rgba(21,148,104,.45); border-left: 3px solid #159468; }
+.err { background: rgba(214,69,61,.13) !important; color: __TEXT__ !important; border: 1px solid rgba(214,69,61,.45); border-left: 3px solid #D6453D; }
 .warn { background: __WARN_BG__ !important; color: __WARN_TX__ !important; border: 1px solid __WARN_BR__; border-left: 3px solid __WARN_BR__; }
-.insight *, .warn * { color: inherit !important; }
+.insight *, .warn *, .ok *, .err * { color: inherit !important; }
+.insight ul, .warn ul { margin: 6px 0 0 18px; padding: 0; } .insight li, .warn li { margin: 3px 0; }
+.insight code, .warn code, .ok code, .err code { background: rgba(127,127,127,.18) !important; }
 .ii { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(16,157,185,.12); }
 .warn .ii { background: rgba(255,122,89,.16); }
+.ok .ii { background: rgba(21,148,104,.18); } .err .ii { background: rgba(214,69,61,.18); }
 .sumber { font-size: .75rem; color: __TEXT_MUTED__ !important; margin: 8px 2px 24px; text-align: right; line-height: 1.5; }
 .sumber a { color: __ACCENT__ !important; font-weight: 600; text-decoration: none; }
 [data-testid="stAlert"] { background-color: __INPUT_BG__ !important; border: 1px solid __INPUT_BD__ !important; border-radius: 8px !important; color: __TEXT__ !important; }
@@ -359,6 +364,23 @@ __DF_DARK__
 [data-testid="stFileUploader"] svg { fill: __TEXT_MUTED__ !important; stroke: __TEXT_MUTED__ !important; }
 [data-testid="stCode"], [data-testid="stCode"] pre, [data-testid="stCode"] code { background-color: __INPUT_BG__ !important; color: __INPUT_TX__ !important; }
 
+/* ---------- komponen bawaan Streamlit: paksa ikut tema (alert, metric, tooltip, spinner) ---------- */
+[data-testid="stAlert"], [data-testid="stAlertContainer"], [data-testid="stAlert"] > div { background-color: __INSIGHT_BG__ !important; border-color: __INSIGHT_BD__ !important; }
+[data-testid="stAlert"] p, [data-testid="stAlert"] span, [data-testid="stAlert"] div, [data-testid="stAlert"] strong, [data-testid="stAlert"] li,
+[data-testid="stAlertContainer"] p, [data-testid="stAlertContainer"] span, [data-testid="stAlertContainer"] div, [data-testid="stAlertContainer"] strong { color: __INSIGHT_TX__ !important; }
+[data-testid="stMetric"] { background-color: __CARD_BG__ !important; min-height: 104px; padding: 12px 16px !important; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+[data-testid="stMetricValue"] { font-size: 1.7rem !important; line-height: 1.2 !important; }
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricLabel"] p { color: __TEXT_MUTED__ !important; }
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * { color: __HEADING__ !important; }
+[data-testid="stMetricDelta"] { background: __SOFT__ !important; border: 1px solid __CARD_BORDER__; border-radius: 12px; padding: 1px 9px 1px 6px; width: fit-content; }
+[data-testid="stMetricDelta"], [data-testid="stMetricDelta"] * { color: __TEXT__ !important; font-size: .78rem !important; }
+[data-testid="stMetricDelta"] svg { display: none !important; }
+[data-testid="stTooltipContent"], [data-testid="stTooltipContent"] *, div[data-baseweb="tooltip"], div[data-baseweb="tooltip"] * { background-color: __CARD_BG__ !important; color: __TEXT__ !important; }
+[data-testid="stMetric"] [data-testid="stTooltipIcon"] svg { width: 14px !important; height: 14px !important; color: __NA__ !important; fill: currentColor; opacity: .85; }
+[data-testid="stSpinner"] *, [data-testid="stStatusWidget"] *, [data-testid="stToast"] * { color: __TEXT__ !important; }
+[data-testid="stAppViewContainer"] [data-testid="stSlider"] label p, [data-testid="stAppViewContainer"] [data-testid="stSlider"] [data-testid="stWidgetLabel"] p { color: __TEXT__ !important; }
+[data-testid="stAppViewContainer"] [data-testid="stSlider"] [data-testid="stSliderThumbValue"] { background: transparent !important; }
+
 /* ---------- tab & expander ---------- */
 [data-testid="stTabs"] [data-baseweb="tab-list"] { gap: 4px; }
 [data-testid="stTabs"] button[data-baseweb="tab"] { color: __TEXT_MUTED__ !important; background: transparent !important; padding: 11px 16px; }
@@ -368,6 +390,11 @@ __DF_DARK__
 [data-testid="stTabs"] [data-baseweb="tab-border"] { background-color: __CARD_BORDER__ !important; }
 [data-testid="stExpander"], [data-testid="stExpander"] details { background: __CARD_BG__ !important; border: 1px solid __CARD_BORDER__ !important; border-radius: 12px !important; }
 [data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: __HEADING__ !important; font-weight: 700; }
+[data-testid="stExpander"] details summary, [data-testid="stExpander"] details[open] summary, [data-testid="stExpander"] details summary:focus,
+[data-testid="stExpander"] details summary:active { background-color: __CARD_BG__ !important; border-radius: 12px; }
+[data-testid="stExpander"] details summary:hover { background-color: __SOFT__ !important; }
+[data-testid="stExpander"] summary svg { color: __TEXT_MUTED__ !important; fill: currentColor; }
+[data-testid="stExpanderDetails"] { background-color: __CARD_BG__ !important; }
 
 /* ---------- header halaman standar ---------- */
 .ph { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; gap: 20px; align-items: center; width: 100%; box-sizing: border-box;
@@ -523,6 +550,8 @@ def show(fig):
         title_font=dict(size=17, color=T["heading"]), legend=dict(font=dict(color=T["text"], size=12)),
         hoverlabel=dict(font_size=13),
     )
+    if fig.layout.height is None:
+        fig.update_layout(height=CH)
     fig.for_each_xaxis(_axfix)
     fig.for_each_yaxis(_axfix)
     fig.for_each_annotation(lambda x: x.update(font=dict(color=T["heading"], size=13)))
@@ -576,7 +605,8 @@ def human(v, prefix="", unit=""):
     return f"{prefix}{v:,.0f} {unit}".strip()
 
 
-CH = 440  # tinggi standar grafik yang berdampingan
+CH = 440  # tinggi standar semua grafik (tunggal maupun berdampingan)
+CH_TALL = 520  # grafik bertingkat/facet dan donat yang butuh ruang lebih
 
 
 def kpi2(col, label, text, sub_html, color="#0077B6", pad=0, compact=False):
@@ -611,6 +641,34 @@ def subhead(txt):
 def insight(txt, warn=False):
     st.markdown(f'<div class="{"warn" if warn else "insight"}"><span class="ii">{svg("alert" if warn else "info", 15)}</span>'
                 f'<div>{txt}</div></div>', unsafe_allow_html=True)
+
+
+def _md(t):
+    """Markdown ringan (**tebal**, `kode`, [teks](url)) -> HTML, agar pesan lama tetap bisa dipakai."""
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", str(t), flags=re.S)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2" target="_blank">\1</a>', t)
+    return t
+
+
+def _note(txt, cls, icon):
+    st.markdown(f'<div class="{cls}"><span class="ii">{svg(icon, 15)}</span><div>{_md(txt)}</div></div>', unsafe_allow_html=True)
+
+
+def note(txt):
+    _note(txt, "insight", "info")
+
+
+def note_warn(txt):
+    _note(txt, "warn", "alert")
+
+
+def note_ok(txt):
+    _note(txt, "ok", "info")
+
+
+def note_err(txt):
+    _note(txt, "err", "alert")
 
 
 def filter_title():
@@ -788,7 +846,7 @@ except Exception as e:
 base_src = "PostgreSQL"
 ups, mode = [], MODE_UPSERT
 if DB_ERR:
-    st.error("**Database tidak dapat dibaca.** Dashboard hanya menampilkan data dari database dan tidak memakai data cadangan.")
+    note_err("**Database tidak dapat dibaca.** Dashboard hanya menampilkan data dari database dan tidak memakai data cadangan.")
     st.code(DB_ERR)
     st.caption("Periksa koneksi database dan konfigurasi proyek, lalu muat ulang halaman.")
     st.stop()
@@ -812,7 +870,7 @@ feat = with_names(DB["features_model"])
 clu = with_names(DB["cluster_assignments"])
 mv = DB["model_versions"]
 if feat is None or feat.empty:
-    st.error("Data fitur wilayah belum tersedia di database. Unggah data di menu **Upload Data** atau jalankan pembaruan data terlebih dahulu.")
+    note_err("Data fitur wilayah belum tersedia di database. Unggah data di menu **Upload Data** atau jalankan pembaruan data terlebih dahulu.")
     st.stop()
 _sh = {c: "sh::" + c[len("share_"):].replace("_", " ").upper() for c in feat.columns if c.startswith("share_")}
 feat = feat.rename(columns=_sh)
@@ -1106,7 +1164,7 @@ def landing():
                     '<h1>Eksplorasi <em>Data Perikanan</em><br>Budidaya Jawa Timur</h1>'
                     '<p>Memahami kondisi perikanan budidaya melalui data yang terintegrasi. Eksplorasi persebaran produksi, identifikasi karakteristik '
                     'wilayah, dan manfaatkan analisis data untuk mendukung pengembangan potensi perikanan Jawa Timur.</p>'
-                    '<div class="lh-tags"><span>Peta interaktif</span><span>Tipologi wilayah</span><span>Analisis regresi</span><span>Data dinamis</span></div></div>',
+                    '<div class="lh-tags"><span>Peta interaktif</span><span>Tipologi wilayah</span><span>Proyeksi & simulasi</span><span>Data dinamis</span></div></div>',
                     unsafe_allow_html=True)
         b1, b2, _ = st.columns([1.1, 1.3, 3.6])
         sbtn(b1, "Mulai Menjelajah  →", on_click=open_page, key="enter_btn")
@@ -1118,7 +1176,7 @@ def landing():
              (1, "map", "Peta", "Sebaran produksi, nilai, dan tipologi wilayah.", "#376FCC"),
              (2, "grid", "Tipologi", "Kelompok daerah dengan karakter budidaya yang mirip.", "#168264"),
              (3, "fish", "Komoditas", "Jenis ikan, nilai produksi, benih, dan ikan hias.", "#E56A42"),
-             (5, "chart", "Regresi", "Seberapa kuat volume menjelaskan nilai produksi?", "#6C55C8")]
+             (5, "chart", "Proyeksi & Simulasi", "Simulasi kenaikan volume dan proyeksi produksi beberapa tahun ke depan.", "#6C55C8")]
     for col, (pg, ic, nm, ds, colr) in zip(st.columns(5), feats):
         with col.container(border=True):
             st.markdown(f'<div class="fc"><div class="fi" style="background:{colr}22;color:{colr}">{svg(ic, 22)}</div><h3>{nm}</h3><p>{ds}</p></div>',
@@ -1250,7 +1308,7 @@ def scope(p, rng=True, kab=True, extra=None, extra2=None):
 
 if not has_data and pi != 6:
     hero(pi)
-    st.warning("Belum ada data. Buka menu **Upload Data** untuk mengunggah data, atau periksa koneksi database.")
+    note_warn("Belum ada data. Buka menu **Upload Data** untuk mengunggah data, atau periksa koneksi database.")
     st.stop()
 
 
@@ -1268,7 +1326,7 @@ def kom_table(Fx, source="kkp_pembesaran", vm="produksi_ton", nm="nilai_rp_juta"
     return d
 
 
-def donut(df, names, values, title, height=400):
+def donut(df, names, values, title, height=CH):
     fig = px.pie(df, names=names, values=values, hole=.56, color_discrete_sequence=CAT_LIVELY, title=title, height=height)
     fig.update_traces(textinfo="percent", textposition="inside", sort=False,
                       textfont=dict(size=13, color="white"),
@@ -1361,7 +1419,7 @@ if pi == 0:
             show(fig)
             sumber(["pembesaran", "bps_nilai"], "volume = KKP Pembesaran, nilai = BPS; dua sumber berbeda, tidak untuk dihitung rasio")
         else:
-            st.info("Belum ada data tren produksi/nilai untuk tahun yang dipilih.")
+            note("Belum ada data tren produksi/nilai untuk tahun yang dipilih.")
     with r:
         rk = R.dropna(subset=[rank_m]).nlargest(10, rank_m).sort_values(rank_m)
         if len(rk):
@@ -1374,7 +1432,7 @@ if pi == 0:
             show(fig)
             sumber(SRC_KEYS[rank_m])
         else:
-            st.info("Belum ada data lengkap untuk variabel ini pada filter yang dipilih.")
+            note("Belum ada data lengkap untuk variabel ini pada filter yang dipilih.")
 
     PR = {"Produksi per pembudidaya (ton/orang)": ("total_pembesaran", "pembudidaya", "ton/orang", 1),
           "Nilai produksi per pembudidaya (Rp juta/orang)": ("nilai_rp_juta", "pembudidaya", "Rp juta/orang", 1),
@@ -1418,7 +1476,7 @@ if pi == 0:
                        "bervolume besar seperti rumput laut cenderung tinggi pada ukuran volume.")
             sumber(SRC_KEYS[num] + SRC_KEYS[den])
         else:
-            st.info("Data pembilang/penyebut belum lengkap untuk ukuran ini pada filter yang dipilih.")
+            note("Data pembilang/penyebut belum lengkap untuk ukuran ini pada filter yang dipilih.")
 
 
 # ============================================================ 2. PETA
@@ -1428,13 +1486,13 @@ if pi == 1:
     pm = ns.extra
     ty = focus_year(ns.ys, pm)
     if ty is None:
-        st.info(f"Belum ada data **{LABEL[pm].split(' (')[0]}** untuk tahun yang dipilih "
+        note(f"Belum ada data **{LABEL[pm].split(' (')[0]}** untuk tahun yang dipilih "
                 f"({periode(ns.ys) if ns.ys else '-'}). Pilih tahun lain atau unggah data di menu Upload Data.")
         st.stop()
     M = feat[feat.tahun == ty].dropna(subset=[pm])
     if M.empty:
         av = VALID.get(pm, [])
-        st.info("Variabel ini belum tersedia untuk tahun yang dipilih." + (f" Tahun yang tersedia: {periode(av)}." if av else ""))
+        note("Variabel ini belum tersedia untuk tahun yang dipilih." + (f" Tahun yang tersedia: {periode(av)}." if av else ""))
     else:
         nm_ = LABEL[pm].split(" (")[0]
         l, r = st.columns([3, 1])
@@ -1480,7 +1538,7 @@ if pi == 1:
 if pi == 2:
     hero(2)
     if not cluster_years:
-        st.warning("Hasil klasterisasi belum tersedia. Unggah data di menu **Upload Data** atau jalankan pembaruan data terlebih dahulu.")
+        note_warn("Hasil klasterisasi belum tersedia. Unggah data di menu **Upload Data** atau jalankan pembaruan data terlebih dahulu.")
     else:
         # gunakan selectbox tahun (single) khusus menu tipologi
         _kb = st.container(border=True)
@@ -1568,7 +1626,7 @@ if pi == 2:
         l, r = st.columns(2)
         with l:
             M = d.assign(tahun=ty).copy()
-            fig = peta(M, vk, "label_klaster", "categorical", f"<b>Sebaran Tipologi Wilayah ({ty})</b>", 470, labels=40,
+            fig = peta(M, vk, "label_klaster", "categorical", f"<b>Sebaran Tipologi Wilayah ({ty})</b>", CH, labels=40,
                        cmap={names[i]: CAT_LIVELY[i % len(CAT_LIVELY)] for i in ids})
             show(fig)
             sumber(["produksi_jenis_budidaya", "rtp", "pembudidaya", "pembesaran"], "klasterisasi: K-Means")
@@ -1579,7 +1637,7 @@ if pi == 2:
                 sh["Lainnya"] = (1 - sh.sum(axis=1)).clip(lower=0)
                 sh.index = [names[i] for i in sh.index]
                 lg = (sh * 100).reset_index(names="Tipologi").melt(id_vars="Tipologi", var_name="Komoditas", value_name="Porsi (%)")
-                fig = px.bar(lg, x="Porsi (%)", y="Tipologi", color="Komoditas", orientation="h", barmode="stack", height=470,
+                fig = px.bar(lg, x="Porsi (%)", y="Tipologi", color="Komoditas", orientation="h", barmode="stack", height=CH,
                              color_discrete_sequence=CAT_LIVELY,
                              title="<b>Komoditas Dominan di Tiap Tipologi</b><br><sup>porsi volume produksi pembesaran rata-rata (%)</sup>",
                              category_orders={"Tipologi": [names[i] for i in ids]})
@@ -1587,7 +1645,7 @@ if pi == 2:
                 show(fig)
                 sumber(["pembesaran"])
             else:
-                st.info("Komposisi komoditas belum tersedia untuk tahun ini.")
+                note("Komposisi komoditas belum tersedia untuk tahun ini.")
         pf = CL["prof"].copy()
         pf.index = [names[i] for i in pf.index]
         lg = pf.reset_index(names="Tipologi").melt(id_vars="Tipologi", var_name="v", value_name="Rata-rata")
@@ -1596,7 +1654,7 @@ if pi == 2:
         l3, r3 = st.columns([1, 2])
         with l3:
             cnt = pd.DataFrame({"Tipologi": [names[i] for i in ids], "Wilayah": [int(CL["sizes"][i]) for i in ids]})
-            fig = px.pie(cnt, names="Tipologi", values="Wilayah", hole=.56, height=520, color="Tipologi",
+            fig = px.pie(cnt, names="Tipologi", values="Wilayah", hole=.56, height=CH_TALL, color="Tipologi",
                          color_discrete_map=cmap, title="<b>Proporsi Wilayah per Tipologi</b>")
             fig.update_traces(textinfo="value+percent", textfont=dict(size=13, color="white"),
                               marker=dict(line=dict(color=T["card_bg"], width=2)))
@@ -1604,7 +1662,7 @@ if pi == 2:
             show(fig)
         with r3:
             fig = px.bar(lg, x="Tipologi", y="Rata-rata", color="Tipologi", facet_col="v", facet_col_wrap=3,
-                         color_discrete_map=cmap, height=520,
+                         color_discrete_map=cmap, height=CH_TALL,
                          title="<b>Karakter Tiap Tipologi</b><br><sup>rata-rata per wilayah (satuan asli)</sup>")
             fig.update_yaxes(matches=None, showticklabels=True, title="")
             fig.update_xaxes(showticklabels=False, title="")
@@ -1639,7 +1697,7 @@ if pi == 2:
                                              marker=dict(color="#F4744A", size=13, symbol="star"),
                                              name="k terpilih"))
                     fig.update_layout(title="<b>Pemilihan k (silhouette)</b>", xaxis_title="k",
-                                      yaxis_title="silhouette", height=320)
+                                      yaxis_title="silhouette", height=CH)
                     show(fig)
                     visible_note = f"Dashboard menampilkan {len(ids)} tipologi"
                     visible_note += (f", termasuk segmen khusus ({_esc(', '.join(special_regions))}) di luar K-Means."
@@ -1650,7 +1708,7 @@ if pi == 2:
                                "terhadap skor tertinggi. Evaluasi dilakukan pada ruang fitur penuh; PCA 2D hanya "
                                "digunakan untuk visualisasi.")
                 else:
-                    st.warning("Evaluasi tidak memiliki tepat satu baris k terpilih (kolom `dipilih`). "
+                    note_warn("Evaluasi tidak memiliki tepat satu baris k terpilih (kolom `dipilih`). "
                                "Jalankan ulang proses klasterisasi untuk memperbarui hasil evaluasi.")
             else:
                 st.caption("Metrik evaluasi klasterisasi belum tersedia.")
@@ -1664,7 +1722,7 @@ if pi == 3:
         extra=("Ukur berdasarkan", ["Volume produksi (ton)", "Nilai produksi (Rp)"],
                lambda x: x, "km_u"))
     if ty is None:
-        st.info("Belum ada data komoditas untuk tahun yang dipilih. Coba pilih tahun lain atau unggah data baru.")
+        note("Belum ada data komoditas untuk tahun yang dipilih. Coba pilih tahun lain atau unggah data baru.")
         st.stop()
     t_kons, t_benih, t_hias = st.tabs(["Budidaya Konsumsi (Pembesaran)", "Pembenihan", "Ikan Hias"])
     with t_kons:
@@ -1681,14 +1739,14 @@ if pi == 3:
             k1 = k0.groupby("komoditas")[mc].sum().nlargest(10).sort_values().div(div).reset_index()
             if len(k1):
                 fig = px.bar(k1, x=mc, y="komoditas", orientation="h", color=mc, color_continuous_scale=SEQ_OCEAN,
-                             height=400, title=f"<b>10 Komoditas Terbesar {lbl.split(' (')[0]} ({ty})</b>",
+                             height=CH, title=f"<b>10 Komoditas Terbesar {lbl.split(' (')[0]} ({ty})</b>",
                              labels={mc: lbl, "komoditas": ""})
                 fig.update_traces(text=k1[mc].map(lambda x: f"{x:,.1f}" if x < 100 else f"{x:,.0f}"),
                                   textposition="outside", textfont=dict(color=T["heading"], size=12), cliponaxis=False)
                 fig.update_layout(coloraxis_showscale=False, xaxis=dict(showticklabels=False, title=""))
                 show(fig)
             else:
-                st.info(f"Data komoditas {ukur.split(' (')[0].lower()} belum lengkap untuk {ty}.")
+                note(f"Data komoditas {ukur.split(' (')[0].lower()} belum lengkap untuk {ty}.")
             sumber(["pembesaran"], "komoditas 'Lainnya' tidak ditampilkan")
         with r:
             hk = k0.dropna(subset=["vol", "nil"]).groupby("komoditas")[["vol", "nil"]].sum()
@@ -1697,14 +1755,14 @@ if pi == 3:
             hk = hk[hk.harga.between(500, 500_000)].nlargest(12, "vol").sort_values("harga").reset_index()
             if len(hk):
                 fig = px.bar(hk, x="harga", y="komoditas", orientation="h", color="harga", color_continuous_scale=SEQ_SUNSET,
-                             height=400, title=f"<b>Harga Rata-rata per Kg Komoditas Utama ({ty})</b><br><sup>nilai produksi ÷ volume produksi</sup>",
+                             height=CH, title=f"<b>Harga Rata-rata per Kg Komoditas Utama ({ty})</b><br><sup>nilai produksi ÷ volume produksi</sup>",
                              labels={"harga": "Rp/kg", "komoditas": ""})
                 fig.update_traces(text=hk.harga.map(lambda x: f"Rp {x:,.0f}"), textposition="outside",
                                   textfont=dict(color=T["heading"], size=12), cliponaxis=False)
                 fig.update_layout(coloraxis_showscale=False, xaxis=dict(showticklabels=False, title=""))
                 show(fig)
             else:
-                st.info("Harga rata-rata per komoditas belum dapat dihitung untuk tahun ini.")
+                note("Harga rata-rata per komoditas belum dapat dihitung untuk tahun ini.")
             sumber(["pembesaran"], "harga = nilai ÷ volume, dari sumber yang sama")
 
         l, r = st.columns(2)
@@ -1713,14 +1771,14 @@ if pi == 3:
             if kt2.tahun.nunique() > 1:
                 topk = kt2.groupby("komoditas")[mc].sum().nlargest(6).index
                 t1 = kt2[kt2.komoditas.isin(topk)].groupby(["tahun", "komoditas"])[mc].sum().div(div).reset_index()
-                fig = px.line(t1, x="tahun", y=mc, color="komoditas", markers=True, height=430,
+                fig = px.line(t1, x="tahun", y=mc, color="komoditas", markers=True, height=CH,
                               color_discrete_sequence=CAT_LIVELY,
                               title=f"<b>Tren 6 Komoditas Terbesar</b><br><sup>{lbl}</sup>", labels={mc: lbl})
                 fig.update_layout(xaxis=dict(dtick=1))
                 show(fig)
                 sumber(["pembesaran"])
             else:
-                st.info("Tren membutuhkan data lengkap minimal dua tahun.")
+                note("Tren membutuhkan data lengkap minimal dua tahun.")
         with r:
             top_w = k0.groupby("kabupaten")[mc].sum().nlargest(10).index
             if len(top_w):
@@ -1730,7 +1788,7 @@ if pi == 3:
                 c0 = c0.groupby(["kabupaten", "kom"])[mc].sum().reset_index()
                 c0["porsi"] = c0[mc] / c0.groupby("kabupaten")[mc].transform("sum") * 100
                 order = list(k0.groupby("kabupaten")[mc].sum().loc[top_w].sort_values().index)
-                fig = px.bar(c0, x="porsi", y="kabupaten", color="kom", orientation="h", barmode="stack", height=430,
+                fig = px.bar(c0, x="porsi", y="kabupaten", color="kom", orientation="h", barmode="stack", height=CH,
                              color_discrete_sequence=CAT_LIVELY,
                              title=f"<b>Komposisi Komoditas di 10 Wilayah Terbesar ({ty})</b><br><sup>diurutkan menurut {lbl.split(' (')[0].lower()}; porsi dalam %</sup>",
                              labels={"porsi": "Porsi (%)", "kabupaten": "", "kom": "Komoditas"},
@@ -1743,11 +1801,11 @@ if pi == 3:
         d = usable(FACT[FACT.sumber == source])
         v, n = d[d.metrik == vmetrik], d[d.metrik == "nilai_rp_juta"]
         if v.empty:
-            st.info("Data belum tersedia pada filter ini.")
+            note("Data belum tersedia pada filter ini.")
             return
         vt = v[v.tahun == ty]
         if vt.empty:
-            st.info(f"Tidak ada data pada {ty}. Tahun tersedia: {periode(sorted(v.tahun.unique()))}.")
+            note(f"Tidak ada data pada {ty}. Tahun tersedia: {periode(sorted(v.tahun.unique()))}.")
             return
         a, b = st.columns(2)
         k1 = vt.assign(komoditas=vt.komoditas.fillna("Tidak dirinci")).groupby("komoditas")["nilai"].sum().nlargest(10).sort_values().reset_index()
@@ -1756,7 +1814,7 @@ if pi == 3:
                                   (b, w1, "kabupaten", f"10 Wilayah Terbesar ({ty})")):
             with col:
                 fig = px.bar(dfp, x="nilai", y=yc, orientation="h", color="nilai", color_continuous_scale=SEQ_OCEAN,
-                             height=400, title=f"<b>{ttl}</b><br><sup>{vlabel}</sup>", labels={"nilai": vlabel, yc: ""})
+                             height=CH, title=f"<b>{ttl}</b><br><sup>{vlabel}</sup>", labels={"nilai": vlabel, yc: ""})
                 fig.update_traces(text=dfp.nilai.map(short), textposition="outside",
                                   textfont=dict(color=T["heading"], size=12), cliponaxis=False)
                 fig.update_layout(coloraxis_showscale=False, xaxis=dict(showticklabels=False, title=""))
@@ -1779,7 +1837,7 @@ if pi == 4:
               kab_max=4, kab_default=sorted(feat.kabupaten.unique())[:1], kab_placeholder="Pilih wilayah")
     ty, pick = ns.ty, ns.sel
     if ty is None:
-        st.info("Belum ada data untuk tahun yang dipilih.")
+        note("Belum ada data untuk tahun yang dipilih.")
         st.stop()
     KP = ["total_pembesaran", "nilai_rp_juta", "rtp", "pembudidaya", "luas_lahan_ha"]
     if pick:
@@ -1812,13 +1870,13 @@ if pi == 4:
             if len(lg):
                 fig = px.line(lg, x="tahun", y="nilai", color="kabupaten", facet_col="metrik", facet_col_wrap=2,
                               markers=True, color_discrete_sequence=CAT_LIVELY,
-                              title=f"<b>Tren Indikator Utama · {', '.join(pick)}</b><br><sup>seluruh tahun yang datanya tersedia</sup>", height=520)
+                              title=f"<b>Tren Indikator Utama · {', '.join(pick)}</b><br><sup>seluruh tahun yang datanya tersedia</sup>", height=CH_TALL)
                 fig.update_yaxes(matches=None, showticklabels=True, title="")
                 fig.update_xaxes(dtick=1, title="")
                 fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[-1]))
                 show(fig)
             else:
-                st.info(f"Data indikator utama untuk {', '.join(pick)} belum tersedia, sehingga tren tidak dapat ditampilkan.")
+                note(f"Data indikator utama untuk {', '.join(pick)} belum tersedia, sehingga tren tidak dapat ditampilkan.")
             sumber(sum([SRC_KEYS[m] for m in TR], []))
         with r:
             med = cur[KP].median()
@@ -1838,7 +1896,7 @@ if pi == 4:
                                  hover_data={"nilai": True, "kali": True, "plot": False},
                                  color_discrete_sequence=CAT_LIVELY,
                                  title=f"<b>Posisi {', '.join(pick)} terhadap Median Jawa Timur ({ty})</b><br><sup>garis putus-putus = median (1×) · titik di kanan = di atas median</sup>",
-                                 height=520)
+                                 height=CH_TALL)
                 fig.update_traces(marker=dict(size=16, line=dict(color="white", width=1.5)))
                 fig.update_xaxes(type="log", tickvals=[.1, .25, .5, 1, 2, 5, 10],
                                  ticktext=["0,1×", "¼×", "½×", "1×", "2×", "5×", "10×"], title="")
@@ -1847,7 +1905,7 @@ if pi == 4:
                 show(fig)
                 sumber(["pembesaran", "rtp", "pembudidaya", "luas_bersih"])
             else:
-                st.info(f"Data {', '.join(pick)} untuk {ty} belum tersedia, sehingga perbandingan dengan median tidak dapat ditampilkan.")
+                note(f"Data {', '.join(pick)} untuk {ty} belum tersedia, sehingga perbandingan dengan median tidak dapat ditampilkan.")
         d1, d2 = st.columns(2)
         with d1:
             shr = feat[(feat.kabupaten == foc) & (feat.tahun == ty)]
@@ -1859,10 +1917,10 @@ if pi == 4:
                 v_ = v_[v_ > 0]
                 show(donut(pd.DataFrame({"Komoditas": v_.index, "Porsi": v_.values}), "Komoditas", "Porsi",
                            f"<b>Komoditas Utama di {foc} ({ty})</b><br><sup>porsi volume produksi pembesaran</sup>",
-                           height=380))
+                           height=CH))
                 sumber(["pembesaran"])
             else:
-                st.info(f"Komposisi komoditas {foc} belum tersedia untuk {ty}.")
+                note(f"Komposisi komoditas {foc} belum tersedia untuk {ty}.")
         with d2:
             jbw = usable(fact[(fact.kabupaten == foc) & (fact.sumber == "jumlah") &
                               (fact.metrik == "produksi_ton") & fact.jenis_budidaya.notna()])
@@ -1872,10 +1930,10 @@ if pi == 4:
             gw = gw[gw > 0].reset_index()
             if len(gw):
                 show(donut(gw, "jenis_budidaya", "nilai",
-                           f"<b>Media Budidaya di {foc} ({by_})</b><br><sup>porsi produksi (ton)</sup>", height=380))
+                           f"<b>Media Budidaya di {foc} ({by_})</b><br><sup>porsi produksi (ton)</sup>", height=CH))
                 sumber(["produksi_jenis_budidaya"])
             else:
-                st.info(f"Produksi menurut media budidaya {foc} belum tersedia.")
+                note(f"Produksi menurut media budidaya {foc} belum tersedia.")
     else:
         insight("<b>Pilih minimal satu wilayah</b> pada filter di atas untuk menampilkan profil dan perbandingannya.", warn=True)
 
@@ -1888,7 +1946,7 @@ if pi == 5:
             "Halaman ini menjawab pertanyaan strategis: <b>Jika produksi naik, apakah nilai ikut naik? Seberapa besar dampaknya?</b> "
             "Model yang dilatih pada proses pengolahan data digunakan sebagai dasar estimasi.")
     if ev is None or ev.empty or "cv_r2_mean" not in ev:
-        st.warning("Hasil evaluasi regresi belum tersedia. Unggah data di menu **Upload Data** atau jalankan pembaruan data terlebih dahulu.")
+        note_warn("Hasil evaluasi regresi belum tersedia. Unggah data di menu **Upload Data** atau jalankan pembaruan data terlebih dahulu.")
     else:
         main_ds = [d for d in ev.dataset.unique() if "raw" not in d.lower() and "rtp" not in d.lower()]
         if not main_ds:
@@ -1982,13 +2040,13 @@ if pi == 5:
             st.caption(f"Selang kepercayaan 95% elastisitas (bootstrap antar-kabupaten): {_sp['ci95'][0]:.2f} - {_sp['ci95'][1]:.2f}.")
 
         if best["cv_r2_mean"] > 0.7:
-            st.success("**Temuan Kunci:** Volume produksi adalah faktor **dominan** penentu nilai. "
+            note_ok("**Temuan Kunci:** Volume produksi adalah faktor **dominan** penentu nilai. "
                        "Fokus pada peningkatan volume (tonase) akan sangat efektif meningkatkan pendapatan wilayah.")
         elif best["cv_r2_mean"] > 0.4:
-            st.info("**Temuan Kunci:** Volume produksi berpengaruh **cukup kuat**, namun harga komoditas (jenis ikan) juga "
+            note("**Temuan Kunci:** Volume produksi berpengaruh **cukup kuat**, namun harga komoditas (jenis ikan) juga "
                     "memegang peranan penting. Diversifikasi komoditas bernilai tinggi perlu dipertimbangkan.")
         else:
-            st.warning("**Temuan Kunci:** Hubungan volume dan nilai **lemah**. Artinya, peningkatan volume belum tentu "
+            note_warn("**Temuan Kunci:** Hubungan volume dan nilai **lemah**. Artinya, peningkatan volume belum tentu "
                        "meningkatkan nilai secara signifikan. Faktor lain (kualitas, harga jual, jenis komoditas) lebih dominan.")
 
         sim_head("Simulator Proyeksi Dampak Produksi",
@@ -2004,7 +2062,7 @@ if pi == 5:
                 st.caption(f"Dasar perhitungan: total nilai produksi tahun {_yn}." if _yn else "Data nilai produksi belum tersedia.")
                 nilai_new = nilai_now * (1 + (kenaikan / 100 * elastisitas))
                 delta = nilai_new - nilai_now
-                st.metric("Estimasi Total Nilai Produksi Baru", f"Rp {human(nilai_new)}", delta=f"Rp {human(delta)}")
+                st.metric("Estimasi Total Nilai Produksi Baru", f"Rp {human(nilai_new)}", delta=f"+Rp {human(delta)}")
                 st.caption("*Estimasi kasar berdasarkan elastisitas model; hasil nyata dapat berbeda.")
         with col_s2:
             with st.container(border=True):
@@ -2019,6 +2077,33 @@ if pi == 5:
                 fig_sim.update_layout(title=f"<b>Nilai produksi{f' tahun {_yn}' if _yn else ''} dan simulasinya</b><br><sup>kenaikan volume {kenaikan}% × elastisitas {elastisitas:.2f}</sup>",
                                       height=320, yaxis_title="Rp", showlegend=False, margin=dict(t=40, b=10))
                 show(fig_sim)
+
+        # ---- Cara membaca hasil simulasi ----
+        if kenaikan == 0:
+            insight("<b>Cara membaca:</b> geser slider ke kanan untuk mengandaikan volume produksi naik, lalu lihat perkiraan perubahan nilainya di grafik dan angka di atas.")
+        else:
+            _naik_pct = kenaikan * elastisitas
+            if elastisitas < 0.9:
+                _makna = (f"Angkanya di bawah 1, jadi nilai naik <b>lebih lambat</b> daripada volume. Tambahan produksi tidak sepenuhnya menaikkan nilai "
+                          "(misalnya harga per ton turun atau tambahan berasal dari komoditas bernilai lebih rendah).")
+            elif elastisitas <= 1.1:
+                _makna = ("Angkanya mendekati 1, jadi nilai naik <b>hampir sebanding</b> dengan volume"
+                          + (" (sedikit lebih lambat)." if elastisitas < 1 else "."))
+            else:
+                _makna = "Angkanya di atas 1, jadi nilai naik <b>lebih cepat</b> daripada volume (misalnya karena harga atau mutu ikut membaik)."
+            _li_ci = ""
+            if _sp and _sp.get("ci95") and nilai_now:
+                _lo, _hi = (float(_sp["ci95"][0]), float(_sp["ci95"][1]))
+                _li_ci = (f"<li><b>Kisaran:</b> dengan selang kepercayaan elastisitas {_lo:.2f}-{_hi:.2f}, "
+                          f"hasilnya sekitar Rp {human(nilai_now * (1 + kenaikan / 100 * _lo))} sampai Rp {human(nilai_now * (1 + kenaikan / 100 * _hi))}.</li>")
+            insight(
+                "<b>Cara membaca simulasi:</b><ul>"
+                f"<li><b>Yang diubah:</b> hanya volume produksi (naik {kenaikan}%). Harga, jenis komoditas, dan faktor lain dianggap tetap.</li>"
+                f"<li><b>Hasilnya:</b> nilai produksi diperkirakan naik sekitar <b>{_naik_pct:.1f}%</b> "
+                f"({kenaikan}% × elastisitas {elastisitas:.2f}), atau sekitar <b>Rp {human(delta)}</b> dari Rp {human(nilai_now)}.</li>"
+                f"<li><b>Arti elastisitas {elastisitas:.2f}:</b> tiap volume naik 1%, nilai ikut naik sekitar {elastisitas:.2f}%. {_makna}</li>"
+                + _li_ci +
+                "<li><b>Catatan:</b> ini perkiraan kasar dari pola data historis, bukan ramalan pasti.</li></ul>")
 
         # ================= (v3) PRAKIRAAN, PROYEKSI, VALIDASI, DAN WILAYAH DI ATAS/BAWAH EKSPEKTASI =================
         C_AKT, C_DASAR, C_BAND = "#0077B6", "#FB8500", "rgba(251,133,0,0.15)"
@@ -2057,7 +2142,7 @@ if pi == 5:
                                                hovertemplate="%{x}<br>Optimis: %{y:.2f} jt ton<extra></extra>"))
                     fig_p.add_trace(go.Scatter(x=xs, y=_ys("Dasar"), mode="lines+markers", name="Skenario dasar", line=dict(color=C_DASAR, width=3, dash="dash"),
                                                hovertemplate="%{x}<br>Skenario dasar: %{y:.2f} jt ton<extra></extra>"))
-                    fig_p.update_layout(title=f"<b>Total produksi pembesaran, {int(hist.index.min()) if len(hist) else int(pv.index.min())}–{y_end}</b><br><sup>juta ton per tahun · tahun {int(pv.index.min())} dst. adalah proyeksi</sup>", height=380, yaxis_title="Juta ton", xaxis=dict(dtick=1), legend=dict(orientation="h", y=-0.2, title=""))
+                    fig_p.update_layout(title=f"<b>Total produksi pembesaran, {int(hist.index.min()) if len(hist) else int(pv.index.min())}–{y_end}</b><br><sup>juta ton per tahun · tahun {int(pv.index.min())} dst. adalah proyeksi</sup>", height=CH, yaxis_title="Juta ton", xaxis=dict(dtick=1), legend=dict(orientation="h", y=-0.2, title=""))
                     show(fig_p)
                 tbl = pd.DataFrame({"Tahun": list(pv.index)})
                 for sk in ("Pesimis", "Dasar", "Optimis"):
@@ -2079,7 +2164,7 @@ if pi == 5:
                 v["ape"] = (v[pc] - v["aktual_tahun_baru_opendata"]).abs() / v["aktual_tahun_baru_opendata"]
                 cover = ((v["aktual_tahun_baru_opendata"] >= v["batas_bawah_80"]) & (v["aktual_tahun_baru_opendata"] <= v["batas_atas_80"])).mean()
                 tot_d = v[pc].sum() / v["aktual_tahun_baru_opendata"].sum() - 1
-                section(f"Uji Prakiraan Terhadap Data {ty}", f"Prakiraan dibuat hanya dari data sampai {ty - 1}, lalu dibandingkan dengan data {ty} dari OpenData.", eyebrow="Seberapa akurat?")
+                section("Seberapa Akurat Prakiraan Ini?", f"Prakiraan dibuat hanya dari data sampai {ty - 1}, lalu dibandingkan dengan data {ty} dari OpenData.", eyebrow="Seberapa akurat?")
                 kv = st.columns(3)
                 _kpi_tip(kv[0], "Median selisih per kabupaten", f"{v.ape.median() * 100:.1f}%", f"{len(v)} kabupaten/kota dibandingkan",
                          "Selisih persen antara prakiraan dan data aktual, dihitung untuk tiap kabupaten/kota lalu diambil nilai tengahnya (median) agar tidak terpengaruh wilayah ekstrem. Makin kecil makin akurat.", "#0077B6")
@@ -2087,33 +2172,57 @@ if pi == 5:
                          "Persentase wilayah yang data aktualnya jatuh di dalam rentang prakiraan 80%. Idealnya mendekati 80%: jauh di bawah berarti rentang terlalu sempit (terlalu percaya diri), jauh di atas berarti terlalu lebar.", "#159468")
                 _kpi_tip(kv[2], "Selisih total provinsi", f"{tot_d * 100:+.1f}%", "Prakiraan dibanding data pembanding",
                          "Selisih persen antara jumlah prakiraan seluruh kabupaten dan jumlah data aktual. Positif = prakiraan lebih tinggi dari aktual; negatif = lebih rendah.", "#FB8500")
+                _n10 = int((v.ape <= 0.10).sum())
+                insight(f"<b>Kesimpulan:</b> total prakiraan provinsi hanya berselisih <b>{abs(tot_d) * 100:.1f}%</b> dari data {ty}, sehingga layak jadi acuan awal perencanaan. "
+                        f"Per kabupaten/kota selisih tipikalnya {v.ape.median() * 100:.1f}% ({_n10} dari {len(v)} wilayah berselisih tidak lebih dari 10%); gunakan sebagai gambaran awal, bukan target mutlak.")
+                _a = "aktual_tahun_baru_opendata"
+                dfb = v.assign(sel=(v[pc] / v[_a] - 1) * 100)
+                _bins = [(0, .10, "≤ 10%", "#159468"), (.10, .25, "10–25%", C_AKT), (.25, .50, "25–50%", C_DASAR), (.50, float("inf"), "> 50%", "#D6453D")]
+                _cnt = [int(((v.ape > lo) & (v.ape <= hi)).sum()) if lo > 0 else int((v.ape <= hi).sum()) for lo, hi, _, _ in _bins]
                 with st.container(border=True):
-                    _pt("Seberapa dekat prakiraan dengan kenyataan?", "Titik di garis diagonal = prakiraan tepat; garis vertikal = rentang 80%.")
-                    lim = [float(min(v[pc].min(), v["aktual_tahun_baru_opendata"].min())) * 0.8, float(max(v[pc].max(), v["aktual_tahun_baru_opendata"].max())) * 1.2]
-                    fig_v = go.Figure()
-                    fig_v.add_trace(go.Scatter(x=lim, y=lim, mode="lines", name="Tepat", line=dict(color="#7C93A4", dash="dash")))
-                    fig_v.add_trace(go.Scatter(x=v["aktual_tahun_baru_opendata"], y=v[pc], mode="markers", name="Kabupaten/Kota", text=v["kabupaten"],
-                                               marker=dict(color=C_AKT, size=9),
-                                               error_y=dict(type="data", symmetric=False, array=(v["batas_atas_80"] - v[pc]).clip(lower=0), arrayminus=(v[pc] - v["batas_bawah_80"]).clip(lower=0), thickness=1, width=0),
-                                               hovertemplate="%{text}<br>Aktual: %{x:,.0f} ton<br>Prakiraan: %{y:,.0f} ton<extra></extra>"))
-                    fig_v.update_layout(title=f"<b>Prakiraan vs Aktual {ty} (ton, skala log)</b>", height=420, xaxis_title=f"Aktual {ty} (ton)", yaxis_title=f"Prakiraan {ty} (ton)", xaxis_type="log", yaxis_type="log", showlegend=False)
-                    show(fig_v)
-                st.caption(f"Data pembanding {ty} berasal dari OpenData dan belum tentu final. Sumbu logaritmik agar kabupaten kecil dan besar terbaca bersamaan.")
-                top3 = v.nlargest(3, "ape")
-                n10 = int((v.ape <= 0.10).sum())
-                if cover < 0.70:
-                    nilai_cover = f"lebih rendah dari harapan (sekitar 80%): rentang cenderung terlalu sempit, jadi gunakan batas rentang dengan hati-hati"
-                elif cover > 0.90:
-                    nilai_cover = "lebih tinggi dari harapan (sekitar 80%): rentang cenderung konservatif (lebar)"
-                else:
-                    nilai_cover = "sesuai harapan (sekitar 80%): rentang prakiraan dapat diandalkan sebagai batas wajar"
-                insight(
-                    f"<b>Apa yang bisa disimpulkan dari uji ini?</b><ul style='margin:6px 0 0 18px'>"
-                    f"<li><b>Perencanaan tingkat provinsi:</b> total prakiraan hanya berselisih {abs(tot_d) * 100:.1f}% dari data {ty}, sehingga layak dijadikan acuan awal target dan perencanaan tahun berikutnya.</li>"
-                    f"<li><b>Tingkat kabupaten/kota:</b> selisih tipikal {v.ape.median() * 100:.1f}%, dan {n10} dari {len(v)} wilayah berselisih tidak lebih dari 10%. Gunakan sebagai gambaran awal, bukan target mutlak.</li>"
-                    f"<li><b>Wilayah yang perlu ditinjau:</b> selisih terbesar pada " + ", ".join(f"{r.kabupaten} ({r.ape * 100:.0f}%)" for r in top3.itertuples())
-                    + ". Bisa karena perubahan nyata (musim, kebijakan, investasi) atau data yang masih direvisi; sebaiknya dikonfirmasi ke dinas terkait.</li>"
-                    f"<li><b>Keandalan rentang 80%:</b> {cover * 100:.0f}% wilayah berada di dalam rentang, {nilai_cover}.</li></ul>")
+                    _pt("Seberapa banyak wilayah yang prakiraannya tepat?", "Jumlah kabupaten/kota menurut besar selisih prakiraan terhadap data aktual. Makin banyak di kiri, makin akurat.")
+                    fig_b = go.Figure(go.Bar(x=[b_[2] for b_ in _bins], y=_cnt, marker_color=[b_[3] for b_ in _bins],
+                                             text=[f"{c} wilayah ({c / max(len(v), 1):.0%})" for c in _cnt], textposition="outside", cliponaxis=False,
+                                             hovertemplate="Selisih %{x}<br>%{y} wilayah<extra></extra>"))
+                    fig_b.update_layout(title=f"<b>Sebaran Ketepatan Prakiraan {ty}</b><br><sup>dari {len(v)} kabupaten/kota yang dibandingkan</sup>",
+                                        height=CH, showlegend=False, xaxis_title="Selisih prakiraan terhadap data aktual", yaxis_title="Jumlah wilayah",
+                                        yaxis=dict(range=[0, max(_cnt) * 1.25 + 1]), bargap=.35)
+                    show(fig_b)
+                _pt("5 wilayah dengan selisih terbesar", "Layak ditinjau lebih lanjut.")
+                tb = dfb.nlargest(5, "ape")
+                table(pd.DataFrame({"Kabupaten/Kota": tb.kabupaten.values,
+                                    "Prakiraan (ton)": [f"{x:,.0f}" for x in tb[pc]],
+                                    "Aktual (ton)": [f"{x:,.0f}" for x in tb[_a]],
+                                    "Selisih (%)": [f"{x:+.1f}%" for x in tb.sel]}))
+                st.caption(f"Data pembanding {ty} berasal dari OpenData dan belum tentu final. Selisih besar bisa karena perubahan nyata di lapangan atau data yang masih direvisi.")
+                with st.expander("Detail teknis: sebaran prakiraan vs aktual dan rincian kesimpulan"):
+                    with st.container(border=True):
+                        _pt("Seberapa dekat prakiraan dengan kenyataan?", "Titik di garis diagonal = prakiraan tepat; garis vertikal = rentang 80%.")
+                        lim = [float(min(v[pc].min(), v["aktual_tahun_baru_opendata"].min())) * 0.8, float(max(v[pc].max(), v["aktual_tahun_baru_opendata"].max())) * 1.2]
+                        fig_v = go.Figure()
+                        fig_v.add_trace(go.Scatter(x=lim, y=lim, mode="lines", name="Tepat", line=dict(color="#7C93A4", dash="dash")))
+                        fig_v.add_trace(go.Scatter(x=v["aktual_tahun_baru_opendata"], y=v[pc], mode="markers", name="Kabupaten/Kota", text=v["kabupaten"],
+                                                   marker=dict(color=C_AKT, size=9),
+                                                   error_y=dict(type="data", symmetric=False, array=(v["batas_atas_80"] - v[pc]).clip(lower=0), arrayminus=(v[pc] - v["batas_bawah_80"]).clip(lower=0), thickness=1, width=0),
+                                                   hovertemplate="%{text}<br>Aktual: %{x:,.0f} ton<br>Prakiraan: %{y:,.0f} ton<extra></extra>"))
+                        fig_v.update_layout(title=f"<b>Prakiraan vs Aktual {ty} (ton, skala log)</b>", height=CH, xaxis_title=f"Aktual {ty} (ton)", yaxis_title=f"Prakiraan {ty} (ton)", xaxis_type="log", yaxis_type="log", showlegend=False)
+                        show(fig_v)
+                    st.caption(f"Data pembanding {ty} berasal dari OpenData dan belum tentu final. Sumbu logaritmik agar kabupaten kecil dan besar terbaca bersamaan.")
+                    top3 = v.nlargest(3, "ape")
+                    n10 = int((v.ape <= 0.10).sum())
+                    if cover < 0.70:
+                        nilai_cover = f"lebih rendah dari harapan (sekitar 80%): rentang cenderung terlalu sempit, jadi gunakan batas rentang dengan hati-hati"
+                    elif cover > 0.90:
+                        nilai_cover = "lebih tinggi dari harapan (sekitar 80%): rentang cenderung konservatif (lebar)"
+                    else:
+                        nilai_cover = "sesuai harapan (sekitar 80%): rentang prakiraan dapat diandalkan sebagai batas wajar"
+                    insight(
+                        f"<b>Apa yang bisa disimpulkan dari uji ini?</b><ul style='margin:6px 0 0 18px'>"
+                        f"<li><b>Perencanaan tingkat provinsi:</b> total prakiraan hanya berselisih {abs(tot_d) * 100:.1f}% dari data {ty}, sehingga layak dijadikan acuan awal target dan perencanaan tahun berikutnya.</li>"
+                        f"<li><b>Tingkat kabupaten/kota:</b> selisih tipikal {v.ape.median() * 100:.1f}%, dan {n10} dari {len(v)} wilayah berselisih tidak lebih dari 10%. Gunakan sebagai gambaran awal, bukan target mutlak.</li>"
+                        f"<li><b>Wilayah yang perlu ditinjau:</b> selisih terbesar pada " + ", ".join(f"{r.kabupaten} ({r.ape * 100:.0f}%)" for r in top3.itertuples())
+                        + ". Bisa karena perubahan nyata (musim, kebijakan, investasi) atau data yang masih direvisi; sebaiknya dikonfirmasi ke dinas terkait.</li>"
+                        f"<li><b>Keandalan rentang 80%:</b> {cover * 100:.0f}% wilayah berada di dalam rentang, {nilai_cover}.</li></ul>")
         except Exception as _e:
             st.caption(f"Bagian uji prakiraan belum dapat ditampilkan ({type(_e).__name__}).")
 
@@ -2128,8 +2237,25 @@ if pi == 5:
                     _pt("Wilayah mana yang menyimpang dari ekspektasi?", "Kiri = di bawah ekspektasi; kanan = di atas ekspektasi.")
                     fig_r = go.Figure(go.Bar(x=sel.selisih, y=sel.kabupaten, orientation="h", marker_color=[C_DASAR if x < 0 else C_AKT for x in sel.selisih],
                                              text=[f"{x:+.0f}%" for x in sel.selisih], textposition="outside", cliponaxis=False))
-                    fig_r.update_layout(title="<b>Selisih Produksi Aktual terhadap Ekspektasi (%)</b>", height=max(320, 34 * len(sel)), xaxis_title="Selisih terhadap ekspektasi (%)", yaxis_title="", showlegend=False)
+                    fig_r.update_layout(title="<b>Selisih Produksi Aktual terhadap Ekspektasi (%)</b>", height=max(CH, 34 * len(sel) + 150), xaxis_title="Selisih terhadap ekspektasi (%)", yaxis_title="", showlegend=False)
                     show(fig_r)
+                _up = sel[sel.selisih > 0].sort_values("selisih", ascending=False).head(3)
+                _dn = sel[sel.selisih < 0].sort_values("selisih").head(3)
+                _fmt = lambda d_: ", ".join(f"<b>{_esc(str(r.kabupaten))}</b> ({r.selisih:+,.0f}%)" for r in d_.itertuples())
+                _li = ["<li><b>Cara membaca:</b> 0% = produksi sesuai yang wajar; +100% = dua kali lipat dari yang wajar; -50% = separuhnya. "
+                       "Pembandingnya adalah wilayah dengan jumlah pembudidaya, komposisi komoditas, dan habitat yang mirip.</li>"]
+                if len(_up):
+                    _li.append(f"<li><b>Di atas ekspektasi (biru):</b> {_fmt(_up)}. Produksinya jauh melampaui yang wajar. Bisa karena budidaya efisien, skala besar, "
+                               "atau komoditas khusus, sehingga layak dipelajari sebagai contoh.</li>")
+                if len(_dn):
+                    _li.append(f"<li><b>Di bawah ekspektasi (oranye):</b> {_fmt(_dn)}. Produksinya lebih rendah dari yang wajar. Bisa menandakan ruang peningkatan "
+                               "(pakan, teknologi, pembinaan) atau data yang belum lengkap, sehingga layak ditelusuri.</li>")
+                if len(sel) and sel.selisih.abs().max() > 1000:
+                    _li.append("<li><b>Nilai ekstrem:</b> ada wilayah dengan selisih di atas 1.000%, sehingga batang wilayah lain tampak kecil. "
+                               "Itu umumnya wilayah dengan struktur budidaya khusus; bandingkan angka di ujung batang, bukan panjang batangnya.</li>")
+                insight("<b>Untuk apa grafik ini?</b> Menunjukkan wilayah yang hasilnya jauh berbeda dari yang wajar, sebagai petunjuk awal "
+                        "tempat belajar (di atas ekspektasi) dan tempat yang perlu dibina atau dicek datanya (di bawah ekspektasi)."
+                        "<ul>" + "".join(_li) + "</ul>")
                 insight("<b>Perhatian:</b> ini analisis <i>pembanding antarwilayah</i> (penjelasan), bukan alat prakiraan. Selisih besar bisa berarti peluang peningkatan, "
                         "tetapi juga bisa karena faktor yang tidak ada di data (mis. teknologi, pakan, atau pelaporan). Gunakan sebagai petunjuk untuk ditelusuri.", warn=True)
         except Exception as _e:
@@ -2138,7 +2264,7 @@ if pi == 5:
         with st.expander("Detail Teknis & Perbandingan Model"):
             g_ = ev.assign(Dataset=ev.dataset.map(lambda x: x.replace("_", " ").title()),
                            cv=(ev.cv_r2_mean * 100).round(1))
-            fig = px.bar(g_, x="Dataset", y="cv", color="model", barmode="group", height=400,
+            fig = px.bar(g_, x="Dataset", y="cv", color="model", barmode="group", height=CH,
                          color_discrete_sequence=CAT_LIVELY,
                          title="<b>Perbandingan Performa Model (R²)</b>",
                          labels={"cv": "R² (%)", "model": "Model"})
@@ -2183,10 +2309,10 @@ if pi == 6:
         if S.get("up_before"):
             n0, y0 = S.pop("up_before")
             if len(fact) != n0 or tuple(years) != tuple(y0):
-                st.success(f"Dashboard diperbarui. Baris data: {n0:,} → {len(fact):,} · tahun: "
+                note_ok(f"Dashboard diperbarui. Baris data: {n0:,} → {len(fact):,} · tahun: "
                            f"{periode(list(y0)) if y0 else '-'} → {periode(years)}.")
             else:
-                st.warning("Proses selesai, tetapi isi data tidak berubah. Periksa apakah jenis data yang dipilih "
+                note_warn("Proses selesai, tetapi isi data tidak berubah. Periksa apakah jenis data yang dipilih "
                            "sesuai dengan data yang diunggah.")
         sk = st.selectbox("1. Jenis data yang diunggah", list(UPLOAD_SRC), key="up_src")
         url_, thn_ = UPLOAD_SRC[sk]
@@ -2199,10 +2325,10 @@ if pi == 6:
                 fl.seek(0)
             except Exception as e:
                 raw = None
-                st.error(f"Data tidak dapat dibaca: {type(e).__name__}: {e}")
+                note_err(f"Data tidak dapat dibaca: {type(e).__name__}: {e}")
             if raw is not None:
                 if raw.empty:
-                    st.error("Data kosong.")
+                    note_err("Data kosong.")
                 else:
                     ok_file = True
                     tcols = [c for c in raw.columns if "tahun" in str(c).lower()]
@@ -2227,12 +2353,12 @@ if pi == 6:
                 if hasattr(box, "update"):
                     box.update(label="Selesai", state="complete")
                 if res.get("cluster_dropped"):
-                    st.warning(f"{res['cluster_dropped']} baris klasterisasi dilewati karena nama wilayahnya belum terdaftar.")
+                    note_warn(f"{res['cluster_dropped']} baris klasterisasi dilewati karena nama wilayahnya belum terdaftar.")
             except Exception as e:
                 S.pop("up_before", None)
                 if hasattr(box, "update"):
                     box.update(label="Gagal", state="error")
-                st.error(f"Proses berhenti: {type(e).__name__}: {e}")
+                note_err(f"Proses berhenti: {type(e).__name__}: {e}")
                 with st.expander("Detail teknis"):
                     st.code(traceback.format_exc()[-1800:])
             if ok_run:
@@ -2413,7 +2539,7 @@ if pi == 7:
                                                      "atau dibandingkan langsung. Harga per kg hanya dihitung dari volume dan nilai yang sama sumbernya."),
             ("Tipologi Wilayah", "K-Means pada produksi, RTP, pembudidaya, luas lahan, dan produksi pembesaran (distandarkan, lalu PCA 2 dimensi). "
                                  "Nama tipologi berasal dari aturan ambang. Hanya wilayah-tahun dengan kelima variabel lengkap yang terklasifikasi."),
-            ("Analisis Regresi", "Model Linear, Ridge, dan Lasso dibandingkan; model terbaik dipilih dari validasi silang. "
+            ("Proyeksi & Simulasi (model regresi)", "Model Linear, Ridge, dan Lasso dibandingkan; model terbaik dipilih dari validasi silang. "
                                  "Hasilnya bersifat statistik, bukan sebab-akibat."),
             ("Peta", "Peta ditampilkan sebagai choropleth bila data batas wilayah kabupaten/kota tersedia; jika tidak, dipakai peta titik "
                      "(scatter ring) dengan warna kontras pada peta dasar terang."),
