@@ -180,17 +180,6 @@ def _load_dotenv(path):
 _load_dotenv(ROOT / ".env")
 
 def _get_streamlit_secrets():
-    """
-    Membaca konfigurasi database dari Streamlit Secrets.
-    Format yang digunakan:
-    
-    [db]
-    host = "..."
-    port = 5432
-    dbname = "neondb"
-    user = "..."
-    password = "..."
-    """
     try:
         import streamlit as st
 
@@ -204,13 +193,6 @@ DB_SECRETS = _get_streamlit_secrets()
 
 
 def _get_db_value(secret_key, env_key, default):
-    """
-    Prioritas konfigurasi:
-    1. Streamlit Secrets
-    2. Environment variable / .env
-    3. Default lokal
-    """
-
     value = DB_SECRETS.get(secret_key)
 
     if value is not None and str(value).strip():
