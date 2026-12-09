@@ -26,7 +26,7 @@ METS = ["produksi_ton", "nilai_rp_juta", "rtp", "pembudidaya", "luas_lahan_ha", 
 LABEL = {"produksi_ton": "Produksi menurut Media (ton)", "nilai_rp_juta": "Nilai Produksi (Rp juta)",
          "rtp": "Rumah Tangga Perikanan", "pembudidaya": "Pembudidaya (orang)",
          "luas_lahan_ha": "Luas Lahan (ha)", "total_pembesaran": "Produksi Budidaya (ton)"}
-SRC_KEYS = {"produksi_ton": ["produksi_jenis_budidaya"], "nilai_rp_juta": ["bps_nilai"], "rtp": ["rtp"],
+SRC_KEYS = {"produksi_ton": ["produksi_jenis_budidaya"], "nilai_rp_juta": ["pembesaran", "bps_nilai"], "rtp": ["rtp"],
             "pembudidaya": ["pembudidaya"], "luas_lahan_ha": ["luas_bersih", "luas_lahan_kkp"],
             "total_pembesaran": ["pembesaran", "bps_kegiatan"]}
 SRC_NAME = {"produksi_jenis_budidaya": "OpenData Jatim - Produksi", "rtp": "OpenData Jatim - RTP",
@@ -89,24 +89,24 @@ for k, v in [("ups", []), ("mode", MODE_UPSERT), ("flag", False), ("up_n", 0), (
 
 THEMES = {
     "light": {
-        "app_bg": "#F5F9FC", "card_bg": "#FFFFFF", "card_border": "#DBE9F0", "text": "#17324D", "text_muted": "#566E82",
+        "app_bg": "#F5F9FC", "card_bg": "#FFFFFF", "card_border": "#DBE9F0", "text": "#17324D", "text_muted": "#435B70",
         "heading": "#072F52", "accent": "#0077A8", "grid": "#E3EEF4", "axis_line": "#B7CCD9",
         "insight_bg": "#EAF9FB", "insight_br": "#17A2BE", "insight_bd": "#B9E7EE", "insight_tx": "#19556B",
         "warn_bg": "#FFF1E8", "warn_br": "#FF7A59", "warn_tx": "#8A3B1D",
         "soft": "#EEF6FA", "card2": "#F8FBFD", "ic_bg": "#DDF3F8", "ic_fg": "#007EA2", "btn_tx": "#FFFFFF",
         "sidebar_bg": "linear-gradient(180deg,#032F51 0%,#034E74 60%,#026B8E 100%)", "sidebar_tx": "#FFFFFF",
         "input_bg": "#F8FBFD", "input_bd": "#DBE9F0", "input_tx": "#17324D", "table_bg": "#FFFFFF", "table_tx": "#17324D",
-        "up": "#159468", "down": "#D6453D", "na": "#7C93A4", "plotly": "plotly_white",
+        "up": "#159468", "down": "#D6453D", "na": "#526A7F", "plotly": "plotly_white",
     },
     "dark": {
-        "app_bg": "#08111F", "card_bg": "#101F31", "card_border": "#203B54", "text": "#E8F1F8", "text_muted": "#8EA6BB",
+        "app_bg": "#08111F", "card_bg": "#101F31", "card_border": "#203B54", "text": "#E8F1F8", "text_muted": "#B5C5D4",
         "heading": "#F3F8FC", "accent": "#45C5DF", "grid": "#1B3248", "axis_line": "#35546E",
         "insight_bg": "#0E2D3B", "insight_br": "#45C5DF", "insight_bd": "#195063", "insight_tx": "#C4EAF0",
         "warn_bg": "#3A1F14", "warn_br": "#FF7A59", "warn_tx": "#FFD6C9",
         "soft": "#0C1828", "card2": "#13263B", "ic_bg": "#12354A", "ic_fg": "#66D5E5", "btn_tx": "#042F50",
         "sidebar_bg": "linear-gradient(180deg,#041526 0%,#062B45 60%,#064A6A 100%)", "sidebar_tx": "#E8F1F8",
         "input_bg": "#13263B", "input_bd": "#203B54", "input_tx": "#E8F1F8", "table_bg": "#101F31", "table_tx": "#E8F1F8",
-        "up": "#4ADE80", "down": "#F87171", "na": "#7A8FA8", "plotly": "plotly_dark",
+        "up": "#4ADE80", "down": "#F87171", "na": "#A9BBCB", "plotly": "plotly_dark",
     },
 }
 T = THEMES[S["theme"]]
@@ -165,7 +165,11 @@ svg.ic { flex: none; vertical-align: middle; }
 [data-testid="stAppViewContainer"] .stText,
 [data-testid="stAppViewContainer"] label { color: __TEXT__ !important; }
 [data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] p { font-size: .8rem; font-weight: 600; }
-[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"], [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] * { color: __TEXT_MUTED__ !important; font-size: .8rem; }
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] * {
+    color: __TEXT_MUTED__ !important; -webkit-text-fill-color: __TEXT_MUTED__ !important;
+    opacity: 1 !important; font-size: .84rem; line-height: 1.55;
+}
 [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] ol li, [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] td,
 [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] th, [data-testid="stAppViewContainer"] [role="radiogroup"] label p,
 [data-testid="stAppViewContainer"] [data-testid="stCheckbox"] label p, [data-testid="stAppViewContainer"] [data-testid="stToggle"] label p,
@@ -671,6 +675,15 @@ def note_err(txt):
     _note(txt, "err", "alert")
 
 
+def insight_section(desc, items, catatan=None):
+    """Blok 'Temuan utama': daftar temuan otomatis yang mengikuti filter, plus catatan kehati-hatian di bawahnya."""
+    section("Temuan utama", desc)
+    li = "".join(f"<li>{_md(i)}</li>" for i in items)
+    st.markdown(f'<div class="insight"><span class="ii">{svg("info", 15)}</span><div><ul>{li}</ul>'
+                + (f'<div style="margin-top:8px;opacity:.9;font-size:.82rem">{_md(catatan)}</div>' if catatan else "")
+                + '</div></div>', unsafe_allow_html=True)
+
+
 def filter_title():
     st.markdown(f'<div class="ft">{svg("filter", 15)}Filter data</div>', unsafe_allow_html=True)
 
@@ -783,6 +796,22 @@ LINK_BY_SUMBER = {"luas": _U[2], "pembudidaya": _U[3], "kkp_pembesaran": _U[5], 
                   "kkp_ikan_hias": _U[7], "bps_kegiatan": _U[8], "bps_nilai": _U[9]}
 
 
+UPLOAD_FACT = {_U[0]: ("jumlah", "rtp"), _U[1]: ("jumlah", "produksi_ton"), _U[2]: ("luas", None),
+               _U[3]: ("pembudidaya", None), _U[5]: ("kkp_pembesaran", None), _U[6]: ("kkp_pembenihan", None),
+               _U[7]: ("kkp_ikan_hias", None), _U[8]: ("bps_kegiatan", None), _U[9]: ("bps_nilai", None)}
+
+
+def yrs_of(*pairs):
+    """Rentang tahun yang benar-benar ada di data aktif (tabel fact) untuk pasangan (sumber, metrik|None). Selalu dinamis."""
+    ys = set()
+    for s_, m_ in pairs:
+        d_ = fact[fact.sumber == s_]
+        if m_:
+            d_ = d_[d_.metrik == m_]
+        ys |= {int(y) for y in d_.dropna(subset=["nilai"]).tahun.unique()}
+    return periode(sorted(ys)) if ys else None
+
+
 def link_for(sumber_, metrik_):
     if sumber_ == "jumlah":
         return UPLOAD_SRC[_U[0] if metrik_ == "rtp" else _U[1]][0]
@@ -878,6 +907,20 @@ for c in METS:
     if c not in feat:
         feat[c] = np.nan
 feat = feat[["kabupaten", "tahun"] + METS + list(_sh.values())].copy()
+# Nilai & volume produksi budidaya sama-sama diambil dari KKP Pembesaran, sehingga tersedia berpasangan 2020-2024.
+# - Nilai BPS hanya ada 2023-2024 (selisih dengan KKP < 0,01%); tahun lain diisi dari KKP Pembesaran.
+# - total_pembesaran 2020-2022 di tabel fitur memuat volume yang sama dua kali (BPS kegiatan + KKP), jadi dihitung ulang dari KKP saja.
+_kp = (usable(fact[(fact.sumber == "kkp_pembesaran") & fact.metrik.isin(["produksi_ton", "nilai_rp_juta"])])
+       .groupby(["kabupaten", "tahun", "metrik"])["nilai"].sum(min_count=1).unstack("metrik").reset_index())
+for _c in ("produksi_ton", "nilai_rp_juta"):
+    if _c not in _kp:
+        _kp[_c] = np.nan
+_kp = _kp.rename(columns={"produksi_ton": "_kv", "nilai_rp_juta": "_kn"})[["kabupaten", "tahun", "_kv", "_kn"]]
+feat = feat.merge(_kp, on=["kabupaten", "tahun"], how="left")
+NILAI_KKP_YEARS = sorted(int(y) for y in feat.loc[feat["nilai_rp_juta"].isna() & feat["_kn"].notna(), "tahun"].unique())
+feat["nilai_rp_juta"] = feat["nilai_rp_juta"].fillna(feat["_kn"])
+feat["total_pembesaran"] = feat["_kv"].where(feat["_kv"].notna(), feat["total_pembesaran"])
+feat = feat.drop(columns=["_kv", "_kn"])
 _mk = usable(fact[(fact.sumber == "jumlah") & (fact.metrik == "produksi_ton")])
 _mk = _mk.groupby(["kabupaten", "tahun"], as_index=False)["nilai"].sum(min_count=1).rename(columns={"nilai": "produksi_ton"})
 BRIDGED = sorted(int(y) for y in set(_mk.tahun) if y > feat.tahun.max())
@@ -973,6 +1016,14 @@ def run_update(raw_bytes, raw_name, log):
     if tgt.exists():
         tgt.rename(tgt.with_suffix(tgt.suffix + ".bak"))
     tgt.write_bytes(raw_bytes)
+    return persist_pipeline(raw_name, log, out)
+
+
+def persist_pipeline(raw_name, log, out=None):
+    """Jalankan pipeline lalu simpan SEMUA hasilnya (fakta, fitur, klaster) ke database.
+    raw_name=None berarti hanya menjalankan ulang pipeline tanpa file baru (tombol sinkron)."""
+    import contextlib, io
+    out = out if out is not None else {"ok": False}
     log("Pembersihan data, pembuatan fitur, klasterisasi, dan regresi")
     from src.pipeline import run_all
     buf = io.StringIO()
@@ -983,6 +1034,14 @@ def run_update(raw_bytes, raw_name, log):
     from src.db import upsert_fact, upsert_features
     upsert_fact(res["fact"])
     upsert_features(res["features"])
+    try:  # catat baris mentah dari file yang baru diunggah, agar tab Metadata (data mentah & riwayat) ikut diperbarui
+        from src.db import upsert_raw
+        _fx = res["fact"]
+        _new = _fx[_fx["source_file"] == raw_name] if (raw_name and "source_file" in _fx) else _fx.iloc[0:0]
+        if len(_new):
+            upsert_raw(_new, batch_name=f"upload_{pd.Timestamp.now():%Y%m%d_%H%M%S}")
+    except Exception as e:
+        out["raw_note"] = f"Riwayat data mentah tidak tersimpan: {type(e).__name__}: {e}"
     log("Menyimpan hasil klasterisasi")
     cdf = res["clustering"]["df"]
     out["cluster_rows"], out["cluster_dropped"] = sync_table(
@@ -1346,13 +1405,14 @@ if pi == 0:
     Fk = feat[in_sel(feat.kabupaten)]
     if F.empty or not F[METS].notna().any(axis=1).any():
         insight("<b>Belum ada data lengkap untuk tahun yang dipilih.</b> Coba pilih tahun lain atau unggah data baru di menu Upload Data.", warn=True)
-    per = periode(ys)
+    available_years = sorted(int(y) for y in F.loc[F[METS].notna().any(axis=1), "tahun"].dropna().unique())
+    per = periode(available_years) if available_years else periode(ys)
     tot = F.groupby("tahun")[METS].sum(min_count=1)
     tot_all = Fk.groupby("tahun")[METS].sum(min_count=1)
     R = region_agg(F)
 
     specs = [("total_pembesaran", "Total Produksi Budidaya", lambda v: human(v, unit="Ton"), "#0096C7"),
-             ("nilai_rp_juta", "Total Nilai Produksi (BPS)", lambda v: human(v * 1e6, "Rp "), "#FF7A59"),
+             ("nilai_rp_juta", "Total Nilai Produksi", lambda v: human(v * 1e6, "Rp "), "#FF7A59"),
              ("rtp", "Rumah Tangga Perikanan", human, "#2A9D8F"),
              ("pembudidaya", "Pembudidaya", human, "#8338EC"),
              ("luas_lahan_ha", "Luas Lahan", lambda v: human(v, unit="Ha"), "#FB5607"),
@@ -1384,15 +1444,90 @@ if pi == 0:
             kpi2(col, lab, fmt(v), sub, colr, pad=3)
         st.caption("Produksi & nilai dijumlahkan lintas tahun terpilih; RTP, pembudidaya, dan luas lahan adalah posisi (stok), "
                    "jadi ditampilkan untuk tahun terakhir agar tidak terhitung berulang. " + hidden_note(METS_UI))
+        if NILAI_KKP_YEARS:
+            st.caption(f"Nilai produksi tahun {periode(NILAI_KKP_YEARS)} berasal dari KKP Pembesaran (sumber yang sama dengan volume); "
+                       "tahun lain dari BPS Jatim, dengan selisih antarsumber yang sangat kecil.")
         if any(y in years for y in BRIDGED):
             st.caption(f"Tahun {periode([y for y in BRIDGED if y in years])}: baru tersedia data produksi menurut media budidaya; "
                        "variabel lain belum tersedia untuk tahun tersebut.")
 
-    tp = R["total_pembesaran"].sum()
-    top = R.nlargest(3, "total_pembesaran")
-    if len(top) and tp > 0:
-        insight(f"<b>Konsentrasi:</b> 3 wilayah teratas ({', '.join(top.kabupaten)}) menyumbang "
-                f"<b>{top.total_pembesaran.sum() / tp * 100:.0f}%</b> volume produksi budidaya periode {per}.")
+    production_years = sorted(
+        int(y) for y in ys
+        if y in VALID["total_pembesaran"]
+        and F.loc[F.tahun == y, "total_pembesaran"].notna().any()
+    )
+    signals = []
+    expected_regions = len(sel) if sel else feat.kabupaten.nunique()
+    latest_production_year = production_years[-1] if production_years else None
+
+    if len(production_years) >= 2:
+        prev_year, latest_year = production_years[-2:]
+        comparable = (
+            F[F.tahun.isin([prev_year, latest_year])]
+            .pivot_table(index="kabupaten", columns="tahun", values="total_pembesaran", aggfunc="sum")
+            .dropna(subset=[prev_year, latest_year])
+        )
+        if len(comparable):
+            regional_change = comparable[latest_year] - comparable[prev_year]
+            total_before, total_after = comparable[[prev_year, latest_year]].sum()
+            delta = total_after - total_before
+            change_text = (f"{abs(delta / abs(total_before) * 100):.1f}%"
+                           if total_before else f"{human(abs(delta), unit='ton')}")
+            direction = "turun" if delta < 0 else ("naik" if delta > 0 else "relatif tetap")
+            impact_text = ""
+            if delta < 0:
+                region = regional_change.idxmin()
+                impact_text = (f"Penurunan terbesar tercatat di {region} "
+                               f"({human(abs(regional_change.loc[region]), unit='ton')}). ")
+            elif delta > 0:
+                region = regional_change.idxmax()
+                impact_text = (f"Kenaikan terbesar tercatat di {region} "
+                               f"({human(regional_change.loc[region], unit='ton')}). ")
+            signals.append(
+                f"**Produksi pembesaran {direction} {change_text}** dari {prev_year} ke {latest_year} "
+                f"pada {len(comparable)} wilayah yang tercatat di kedua tahun. {impact_text}"
+                "Data ini menunjukkan perubahan, bukan penyebabnya."
+            )
+
+    if latest_production_year is not None:
+        latest_rows = feat_raw[
+            (feat_raw.tahun == latest_production_year)
+            & (feat_raw.kabupaten.isin(sel) if sel else pd.Series(True, index=feat_raw.index))
+        ]
+        latest_production = latest_rows.dropna(subset=["total_pembesaran"]).groupby("kabupaten")[
+            "total_pembesaran"
+        ].sum()
+        if len(latest_production) and latest_production.sum() > 0:
+            top_regions = latest_production.nlargest(3)
+            share = top_regions.sum() / latest_production.sum() * 100
+            signals.append(
+                f"**Tiga wilayah dengan produksi tertinggi ({', '.join(top_regions.index)}) menyumbang {share:.1f}%** dari total "
+                f"pembesaran pada {latest_production_year}. Angka provinsi banyak ditentukan oleh wilayah-wilayah "
+                "ini; belum cukup untuk menyebut wilayah lain tertinggal tanpa pembanding potensi atau target."
+            )
+
+        n_production = latest_rows.loc[latest_rows["total_pembesaran"].notna(), "kabupaten"].nunique()
+        n_media = latest_rows.loc[latest_rows["produksi_ton"].notna(), "kabupaten"].nunique()
+        if n_media < expected_regions:
+            signals.append(
+                f"**Cakupan data belum sama:** pada {latest_production_year}, Produksi Budidaya tercatat untuk "
+                f"{n_production}/{expected_regions} wilayah, sementara Produksi menurut Media tercatat untuk "
+                f"{n_media}/{expected_regions}. Periksa kelengkapan dan definisi kedua sumber sebelum "
+                "membandingkannya; data kosong bukan berarti produksi nol."
+            )
+
+    if signals:
+        insight_section(
+            "Angka mengikuti tahun dan wilayah yang dipilih.",
+            signals,
+            "Perubahan angka saja belum menunjukkan penyebab atau menetapkan wilayah prioritas.",
+        )
+    else:
+        insight_section(
+            "Angka mengikuti tahun dan wilayah yang dipilih.",
+            ["Belum cukup data sebanding untuk melihat perubahan produksi atau membandingkan cakupan."],
+            "Perbandingan hanya bermakna jika periode, wilayah, dan definisi indikatornya sepadan.",
+        )
 
     l, r = st.columns([3, 2])
     with l:
@@ -1417,7 +1552,7 @@ if pi == 0:
                                           side="right", showgrid=False),
                               xaxis=dict(type="category"), legend=dict(orientation="h", y=1.14, x=1, xanchor="right"))
             show(fig)
-            sumber(["pembesaran", "bps_nilai"], "volume = KKP Pembesaran, nilai = BPS; dua sumber berbeda, tidak untuk dihitung rasio")
+            sumber(["pembesaran", "bps_nilai"], "volume dan nilai = KKP Pembesaran; nilai 2023–2024 selaras dengan BPS")
         else:
             note("Belum ada data tren produksi/nilai untuk tahun yang dipilih.")
     with r:
@@ -1505,6 +1640,48 @@ if pi == 1:
             kpi2(r, "Terendah", human(mn[pm]), f'<span class="na">{mn.kabupaten}</span>', "#00B4D8")
             kpi2(r, "Median wilayah", human(M[pm].median()), f'<span class="na">dari {len(M)} wilayah</span>', "#FB8500")
             kpi2(r, "Cakupan data", f"{len(M)} / {feat.kabupaten.nunique()}", '<span class="na">wilayah yang memiliki data</span>', "#2A9D8F")
+        median_value = M[pm].median()
+        total_value = M[pm].sum(min_count=1)
+        map_insights = []
+        if pd.notna(total_value) and total_value > 0:
+            top_regions = M.nlargest(min(3, len(M)), pm)
+            top_share = top_regions[pm].sum() / total_value * 100
+            top_n = len(top_regions)
+            if pd.notna(median_value) and median_value > 0:
+                median_ratio = mx[pm] / median_value
+                map_insights.append(
+                    f"**{mx.kabupaten} mencatat nilai tertinggi:** {human(mx[pm])}, "
+                    f"{median_ratio:.1f} kali median wilayah. {top_n} wilayah teratas menyumbang "
+                    f"{top_share:.1f}% dari total {LABEL[pm].lower()} yang tercatat."
+                )
+            else:
+                map_insights.append(
+                    f"**{mx.kabupaten} mencatat nilai tertinggi:** {human(mx[pm])}; "
+                    f"{top_n} wilayah teratas menyumbang {top_share:.1f}% dari total "
+                    f"{LABEL[pm].lower()} yang tercatat."
+                )
+            map_insights.append(
+                "Artinya, angka provinsi banyak dipengaruhi beberapa wilayah teratas. Nilai total ini belum "
+                "menunjukkan produktivitas atau kebutuhan; bandingkan dengan jumlah pembudidaya, luas lahan, "
+                "dan target sebelum menetapkan prioritas."
+            )
+        else:
+            map_insights.append(
+                f"**{mx.kabupaten} mencatat nilai tertinggi** untuk {LABEL[pm].lower()} pada {ty} "
+                f"({human(mx[pm])}), tetapi total positif belum tersedia untuk membandingkan pemusatan."
+            )
+        covered_regions = M.kabupaten.nunique()
+        total_regions = feat.kabupaten.nunique()
+        if covered_regions < total_regions:
+            map_insights.append(
+                f"Data hanya tersedia untuk {covered_regions} dari {total_regions} wilayah. "
+                "Jadi peta ini belum menggambarkan seluruh Jawa Timur."
+            )
+        insight_section(
+            f"{LABEL[pm]} pada {ty}.",
+            map_insights,
+            "Peta membandingkan nilai total, bukan nilai per kapita atau ukuran kebutuhan.",
+        )
         if ty != max(ns.ys):
             st.caption(f"Menampilkan {ty}: tahun terbaru yang dipilih dan memiliki data {nm_.lower()}.")
         kosong = sorted(set(feat.kabupaten) - set(M.kabupaten))
@@ -1612,6 +1789,96 @@ if pi == 2:
                             f"<b>{_esc(', '.join(special_regions))}</b>.")
             insight(f"<b>Catatan interpretasi:</b> {quality}")
 
+        largest_cluster = max(ids, key=lambda i: int(CL["sizes"].loc[i]))
+        largest_count = int(CL["sizes"].loc[largest_cluster])
+        largest_share = largest_count / n_cl * 100 if n_cl else 0
+        profile_differences = []
+        comparison_metrics = (
+            ("total_pembesaran", "produksi pembesaran", "ton"),
+            ("produksi_ton", "produksi menurut media", "ton"),
+            ("rtp", "jumlah RTP", ""),
+            ("pembudidaya", "jumlah pembudidaya", "orang"),
+            ("luas_lahan_ha", "luas lahan", "ha"),
+        )
+        for cluster_id in ids:
+            cluster_rows = d[d.klaster == cluster_id]
+            other_rows = d[d.klaster != cluster_id]
+            if other_rows.empty:
+                continue
+            differences = []
+            for metric, label, unit in comparison_metrics:
+                if metric not in CL["prof"]:
+                    continue
+                cluster_mean = pd.to_numeric(cluster_rows[metric], errors="coerce").mean()
+                other_mean = pd.to_numeric(other_rows[metric], errors="coerce").mean()
+                scale = pd.to_numeric(d[metric], errors="coerce").abs().mean()
+                if pd.notna(cluster_mean) and pd.notna(other_mean) and pd.notna(scale) and scale > 0:
+                    differences.append((abs(cluster_mean - other_mean) / scale, label, unit,
+                                        cluster_mean, other_mean))
+            if differences:
+                score, label, unit, cluster_mean, other_mean = max(differences, key=lambda item: item[0])
+                profile_differences.append(
+                    (score, cluster_id, label, unit, cluster_mean, other_mean)
+                )
+
+        smallest_cluster = min(ids, key=lambda i: int(CL["sizes"].loc[i]))
+        smallest_count = int(CL["sizes"].loc[smallest_cluster])
+        insight_items = []  # ringkasan kelompok terbanyak sudah tampil di "Ringkasan hasil" di atas
+        has_cross_metric_comparison = False
+        if len(ids) > 1:
+            minority_rows = d[d.klaster == smallest_cluster]
+            majority_rows = d[d.klaster == largest_cluster]
+            minority_names = ", ".join(minority_rows.kabupaten.head(4))
+            insight_items.append(
+                f"**Kelompok {names[smallest_cluster]} hanya berisi {smallest_count} wilayah**"
+                f" ({minority_names}). Anggota yang sedikit tidak berarti wilayahnya berkinerja buruk; "
+                "karakternya berbeda dari mayoritas."
+            )
+            minority_rtp = pd.to_numeric(minority_rows["rtp"], errors="coerce").mean()
+            majority_rtp = pd.to_numeric(majority_rows["rtp"], errors="coerce").mean()
+            minority_output = pd.to_numeric(minority_rows["total_pembesaran"], errors="coerce").mean()
+            majority_output = pd.to_numeric(majority_rows["total_pembesaran"], errors="coerce").mean()
+            if (pd.notna(minority_rtp) and pd.notna(majority_rtp) and majority_rtp > 0
+                    and pd.notna(minority_output) and pd.notna(majority_output) and majority_output > 0):
+                insight_items.append(
+                    f"**Perbandingan RTP dan produksi menunjukkan pola berbeda:** di kelompok "
+                    f"{names[smallest_cluster]}, RTP rata-rata {minority_rtp / majority_rtp:.1f} kali kelompok "
+                    f"terbanyak, sementara produksi pembesaran {minority_output / majority_output:.1f} kali. "
+                    "Periksa luas lahan dan komoditas untuk memahami selisihnya; ini belum membuktikan "
+                    "produktivitas per RTP."
+                )
+                has_cross_metric_comparison = True
+        if profile_differences and not has_cross_metric_comparison:
+            _, cluster_id, label, unit, cluster_mean, other_mean = max(
+                profile_differences, key=lambda item: item[0]
+            )
+            if other_mean > 0 and cluster_mean != other_mean:
+                difference_pct = abs(cluster_mean - other_mean) / other_mean * 100
+                direction = "lebih tinggi" if cluster_mean > other_mean else "lebih rendah"
+                difference_text = f"{difference_pct:.1f}% {direction}"
+            else:
+                difference_text = "berbeda"
+            insight_items.append(
+                f"**Perbedaan terbesar ada pada {label}:** rata-rata {names[cluster_id]} "
+                f"{human(cluster_mean, unit=unit)}, {difference_text} dari tipologi lain "
+                f"({human(other_mean, unit=unit)}). Ini menjelaskan ciri kelompok, bukan peringkat kinerja."
+            )
+        if CL["uncl"]:
+            insight_items.append(
+                f"**Gambaran ini belum mewakili Jawa Timur:** baru {n_cl} dari {n_total} wilayah terklasifikasi "
+                f"pada {ty}; {len(CL['uncl'])} lainnya belum masuk karena indikator tidak lengkap. Lengkapi "
+                "data wilayah tersebut sebelum memakai komposisi klaster untuk menentukan sasaran program."
+            )
+        else:
+            insight_items.append(f"Semua {n_total} wilayah tercakup pada {ty}.")
+
+        insight_section(
+            f"Tahun {ty}; angka kelompok dihitung dari wilayah yang berhasil diklasifikasikan.",
+            insight_items,
+            "RTP dan produksi berasal dari sumber/definisi berbeda. Jangan menafsirkan perbandingannya sebagai "
+            "produktivitas tanpa menyamakan cakupan dan definisi.",
+        )
+
         cols = st.columns(len(ids))
         for col, i in zip(cols, ids):
             g = d[d.klaster == i]
@@ -1686,11 +1953,13 @@ if pi == 2:
                 if len(selected) == 1:
                     chosen = selected.iloc[0]
                     k_chosen = int(chosen["k"])
-                    c = st.columns(3)
+                    c = st.columns(4)
                     c[0].metric("Klaster K-Means terpilih (k)", k_chosen)
                     c[1].metric("Silhouette k terpilih", f"{chosen['silhouette']:.3f}",
                                 help=">0.5 kuat, 0.25–0.5 sedang, <0.25 lemah")
-                    c[2].metric("Wilayah-tahun terklasifikasi", len(clu))
+                    c[2].metric("Tipologi pada tahun ini", int(d["klaster"].nunique()),
+                                help=f"Jumlah tipologi yang anggotanya ada pada {ty}, termasuk segmen khusus bila ada.")
+                    c[3].metric("Wilayah-tahun terklasifikasi", len(clu))
                     fig = go.Figure(go.Scatter(x=ev.k, y=ev.silhouette, mode="lines+markers",
                                                line=dict(color="#0077B6", width=3), name="Kandidat k"))
                     fig.add_trace(go.Scatter(x=[k_chosen], y=[chosen["silhouette"]], mode="markers",
@@ -1703,6 +1972,12 @@ if pi == 2:
                     visible_note += (f", termasuk segmen khusus ({_esc(', '.join(special_regions))}) di luar K-Means."
                                      if special_regions else ".")
                     st.caption(f"Model memilih k={k_chosen} klaster utama. {visible_note}")
+                    n_main_ty = len(set(d["klaster"].unique()) - special_ids)
+                    if n_main_ty < k_chosen:
+                        st.caption(f"Tahun {ty} hanya memuat {n_main_ty} dari {k_chosen} klaster utama karena sebagian klaster "
+                                   "hanya beranggotakan wilayah-tahun lain (klasterisasi dilakukan serentak untuk semua tahun).")
+                    st.caption("Metode: variabel distandarkan, direduksi dengan PCA 2 dimensi, lalu dikelompokkan dengan K-Means. "
+                               "Nama tipologi ditentukan oleh aturan ambang pada proses klasterisasi.")
                     st.caption("Pemilihan k mempertimbangkan ukuran minimum klaster dan stabilitas bootstrap; "
                                "dari kandidat yang lolos dipilih k terbesar yang silhouette-nya masih dalam toleransi "
                                "terhadap skor tertinggi. Evaluasi dilakukan pada ruang fitur penuh; PCA 2D hanya "
@@ -1796,6 +2071,37 @@ if pi == 3:
                 fig.update_layout(legend=dict(orientation="h", y=-0.14))
                 show(fig)
                 sumber(["pembesaran"])
+        commodity_totals = k0.groupby("komoditas")[mc].sum()
+        if len(commodity_totals) and commodity_totals.sum() > 0:
+            top_commodity = commodity_totals.idxmax()
+            top_share = commodity_totals.max() / commodity_totals.sum() * 100
+            top_three = commodity_totals.nlargest(min(3, len(commodity_totals)))
+            insight_items = [
+                f"**{top_commodity} menyumbang {top_share:.1f}% {lbl.lower()}** pada {ty}; "
+                f"tiga komoditas terbesar mencapai {top_three.sum() / commodity_totals.sum() * 100:.1f}%. "
+                "Artinya, total yang tercatat banyak ditentukan oleh beberapa komoditas."
+            ]
+            volume_totals = k0.groupby("komoditas")["vol"].sum()
+            value_totals = k0.groupby("komoditas")["nil"].sum()
+            if volume_totals.sum() > 0 and value_totals.sum() > 0:
+                volume_leader = volume_totals.idxmax()
+                value_leader = value_totals.idxmax()
+                if volume_leader != value_leader:
+                    insight_items.append(
+                        f"**Komoditas dengan volume terbesar adalah {volume_leader}, tetapi nilai terbesar "
+                        f"berasal dari {value_leader}.** Jadi tonase terbesar tidak otomatis memberi nilai "
+                        "terbesar. Pertimbangkan tujuan volume atau nilai saat menelaah fokus pengembangan."
+                    )
+                else:
+                    insight_items.append(
+                        f"**{volume_leader} memimpin volume dan nilai produksi.** Periksa harga dan sebaran "
+                        "wilayah untuk mengetahui apakah pola ini merata atau hanya didorong beberapa daerah."
+                    )
+            insight_section(
+                f"Komoditas pada tahun {ty}, berdasarkan {lbl.lower()} dan wilayah terpilih.",
+                insight_items,
+                "Kategori 'Lainnya' tidak termasuk.",
+            )
 
     def benih_tab(source, vmetrik, vlabel, tag):
         d = usable(FACT[FACT.sumber == source])
@@ -1819,9 +2125,53 @@ if pi == 3:
                                   textfont=dict(color=T["heading"], size=12), cliponaxis=False)
                 fig.update_layout(coloraxis_showscale=False, xaxis=dict(showticklabels=False, title=""))
                 show(fig)
+        volume_by_commodity = (
+            vt.assign(komoditas=vt.komoditas.fillna("Tidak dirinci"))
+            .groupby("komoditas")["nilai"].sum()
+        )
+        total_volume = volume_by_commodity.sum()
         nt = n[n.tahun == ty].nilai.sum()
-        if nt > 0:
-            insight(f"Total nilai {tag} {ty}: <b>{human(nt * 1e6, 'Rp ')}</b> dari {vt.kabupaten.nunique()} wilayah.")
+        if total_volume > 0:
+            top_commodity = volume_by_commodity.idxmax()
+            top_share = volume_by_commodity.max() / total_volume * 100
+            top_three = volume_by_commodity.nlargest(min(3, len(volume_by_commodity)))
+            insight_items = [
+                f"**{top_commodity} menyumbang {top_share:.1f}% volume {tag}** pada {ty}; "
+                f"tiga komoditas terbesar mencakup {top_three.sum() / total_volume * 100:.1f}%."
+            ]
+            value_by_commodity = (
+                n[n.tahun == ty].assign(komoditas=n[n.tahun == ty].komoditas.fillna("Tidak dirinci"))
+                .groupby("komoditas")["nilai"].sum()
+            )
+            if value_by_commodity.sum() > 0:
+                value_leader = value_by_commodity.idxmax()
+                if value_leader != top_commodity:
+                    insight_items.append(
+                        f"Komoditas dengan volume terbesar ({top_commodity}) berbeda dari pemimpin nilai "
+                        f"produksi ({value_leader}); volume saja tidak menunjukkan komoditas dengan nilai "
+                        "ekonomi terbesar."
+                    )
+                else:
+                    insight_items.append(
+                        f"{top_commodity} juga memimpin nilai produksi. Periksa perubahan harga dan cakupan "
+                        "sebelum menganggap pola ini tetap dari tahun ke tahun."
+                    )
+            if nt > 0:
+                insight_items.append(
+                    f"Nilai produksi tercatat {human(nt * 1e6, 'Rp ')} dari {vt.kabupaten.nunique()} wilayah."
+                )
+            insight_section(
+                f"{tag.title()} pada tahun {ty}, mengikuti data volume yang tersedia.",
+                insight_items,
+                "Volume dan nilai berasal dari sumber yang sama, tetapi peringkat bukan bukti sebab-akibat.",
+            )
+        elif nt > 0:
+            insight_section(
+                f"Data {tag} pada tahun {ty}.",
+                [f"Nilai produksi tercatat {human(nt * 1e6, 'Rp ')} dari {vt.kabupaten.nunique()} wilayah, "
+                 "tetapi volume belum cukup untuk mengetahui apakah nilai terkonsentrasi pada komoditas tertentu."],
+                "Periksa kelengkapan data volume sebelum membandingkan komoditas.",
+            )
         sumber([SRC_DB_KEY[source]])
 
     with t_benih:
@@ -1934,6 +2284,52 @@ if pi == 4:
                 sumber(["produksi_jenis_budidaya"])
             else:
                 note(f"Produksi menurut media budidaya {foc} belum tersedia.")
+        profile_insights = []
+        median_deviations = []
+        profile_ratios = {}
+        for metric in KP:
+            metric_value = row[metric].iloc[0] if len(row) else np.nan
+            metric_median = cur[metric].median()
+            if pd.notna(metric_value) and pd.notna(metric_median) and metric_value > 0 and metric_median > 0:
+                ratio = metric_value / metric_median
+                profile_ratios[metric] = ratio
+                median_deviations.append((abs(np.log(ratio)), metric, ratio))
+        if median_deviations:
+            _, distinct_metric, distinct_ratio = max(median_deviations, key=lambda item: item[0])
+            comparison = (f"{distinct_ratio:.1f} kali median" if distinct_ratio >= 1
+                          else f"{distinct_ratio * 100:.0f}% dari median")
+            profile_insights.append(
+                f"**Indikator yang paling jauh dari median:** {LABEL[distinct_metric].split(' (')[0]} "
+                f"{foc} sebesar {comparison} Jawa Timur pada {ty}."
+            )
+        if "total_pembesaran" in profile_ratios and "rtp" in profile_ratios:
+            profile_insights.append(
+                f"**Produksi dan jumlah RTP berbeda posisinya:** produksi {foc} berada "
+                f"{profile_ratios['total_pembesaran']:.1f} kali median, sedangkan RTP-nya "
+                f"{profile_ratios['rtp']:.1f} kali median. Cocokkan definisi dan cakupan kedua sumber sebelum "
+                "menghitung produksi per RTP atau menafsirkan selisih ini."
+            )
+        if len(row) and pd.notna(row["total_pembesaran"].iloc[0]):
+            focus_volume = row["total_pembesaran"].iloc[0]
+            provincial_volume = cur["total_pembesaran"].sum(min_count=1)
+            covered_regions = int(cur["total_pembesaran"].notna().sum())
+            rank = int((cur["total_pembesaran"] > focus_volume).sum() + 1)
+            if pd.notna(provincial_volume) and provincial_volume > 0:
+                share = focus_volume / provincial_volume * 100
+                median_volume = cur["total_pembesaran"].median()
+                median_comparison = (f"{focus_volume / median_volume:.1f} kali median wilayah"
+                                     if median_volume > 0 else "median wilayah bernilai nol")
+                profile_insights.append(
+                    f"**Porsi produksi {foc} hanya {share:.1f}%** dari total pembesaran yang tercatat pada "
+                    f"{ty}; peringkatnya {rank} dari {covered_regions} wilayah ({median_comparison}). "
+                    "Nilai di atas median tidak selalu berarti kontribusinya besar terhadap total provinsi."
+                )
+        if profile_insights:
+            insight_section(
+                f"{foc} pada {ty}, dibandingkan dengan kabupaten/kota yang memiliki data.",
+                profile_insights,
+                "Perbedaan indikator menunjukkan posisi relatif; data ini sendiri tidak menjelaskan penyebab atau kebutuhan program.",
+            )
     else:
         insight("<b>Pilih minimal satu wilayah</b> pada filter di atas untuk menampilkan profil dan perbandingannya.", warn=True)
 
@@ -2316,7 +2712,8 @@ if pi == 6:
                            "sesuai dengan data yang diunggah.")
         sk = st.selectbox("1. Jenis data yang diunggah", list(UPLOAD_SRC), key="up_src")
         url_, thn_ = UPLOAD_SRC[sk]
-        st.caption(f"Cakupan tahun: **{thn_}** · unduh data terbaru dari [sumber resmi]({url_})")
+        _dy = yrs_of(UPLOAD_FACT[sk]) if sk in UPLOAD_FACT else None
+        st.caption(f"Tahun yang sudah ada di dashboard: **{_dy or thn_}** · unduh data terbaru dari [sumber resmi]({url_})")
         fl = st.file_uploader("2. Data mentah (CSV / Excel)", type=["csv", "xlsx", "xls"], key="up_file")
         ok_file = False
         if fl is not None:
@@ -2364,6 +2761,24 @@ if pi == 6:
             if ok_run:
                 st.cache_data.clear()
                 st.rerun()
+        subhead("Sinkronkan hasil pipeline terbaru")
+        st.caption("Pakai ini bila pipeline dijalankan ulang di luar dashboard (misalnya lewat terminal) atau tipologi di dashboard "
+                   "tidak sama dengan hasil pipeline. Hasil klasterisasi dihitung ulang dan ditimpa ke database tanpa perlu unggah data.")
+        if st.button("Jalankan ulang pipeline & sinkronkan ke database", key="sync_run"):
+            import traceback
+            box2 = st.status("Menyinkronkan...", expanded=True) if hasattr(st, "status") else st.container()
+            try:
+                r2 = persist_pipeline(None, lambda t_: box2.write("• " + t_ + " ..."))
+                if hasattr(box2, "update"):
+                    box2.update(label="Selesai", state="complete")
+                st.cache_data.clear()
+                st.rerun()
+            except Exception as e:
+                if hasattr(box2, "update"):
+                    box2.update(label="Gagal", state="error")
+                note_err(f"Proses berhenti: {type(e).__name__}: {e}")
+                with st.expander("Detail teknis"):
+                    st.code(traceback.format_exc()[-1800:])
     with t_st:
         fm_raw = DB["features_model"]
         upd = pd.to_datetime(fm_raw["updated_at"], errors="coerce").max() if fm_raw is not None and "updated_at" in fm_raw else None
@@ -2400,6 +2815,10 @@ if pi == 6:
 # ============================================================ 8. METADATA
 if pi == 7:
     hero(7)
+    _fu = DB["features_model"]
+    _upd = pd.to_datetime(_fu["updated_at"], errors="coerce").max() if _fu is not None and "updated_at" in _fu else None
+    st.caption(f"Data aktif mencakup tahun **{periode(years) if years else '-'}** · {len(fact):,} baris data terintegrasi"
+               + (f" · fitur terakhir diperbarui {_upd:%d %b %Y %H:%M}" if pd.notna(_upd) else ""))
     RKS_URL = "https://romantik.web.bps.go.id/rekomendasi-terbit/Q3pvdXdaUUJEWW5acDlDMFgrTXFjUT09"
     RKS_JUDUL = "Survei Data Produksi Perikanan Budidaya Provinsi Jawa Timur Tahun 2026"
     st.markdown(
@@ -2428,6 +2847,14 @@ if pi == 7:
         ]
         st.markdown('<div class="mg">' + "".join(f'<div class="mc"><div><b>{t_}</b><p>{d_}</p></div></div>' for t_, d_ in _cards) + '</div>',
                     unsafe_allow_html=True)
+        subhead("Klasifikasi dan dasar dokumen")
+        table(pd.DataFrame([
+            ("OPD penanggung jawab", "Dinas Kelautan dan Perikanan Provinsi Jawa Timur"),
+            ("Dasar dokumen", "Lampiran 2 Surat B-6/35000/OT.130/2026, tanggal 10 Agustus 2026"),
+            ("Klasifikasi", "Kegiatan Statistik Prioritas Pembinaan Tahun 2026"),
+        ], columns=["Informasi", "Rincian"]))
+        st.caption("Kegiatan survei dicatat sebagai konteks tata kelola statistik, bukan sebagai sumber otomatis untuk seluruh angka di dashboard. "
+                   "Sebelum menggabungkan hasil survei, cocokkan definisi, periode, cakupan wilayah, dan penanggung jawab datanya.")
         subhead("Jadwal kegiatan")
         table(pd.DataFrame([
             ("Perencanaan dan persiapan", "05 Januari 2026", "09 Januari 2026"),
@@ -2456,8 +2883,8 @@ if pi == 7:
         kamus = pd.DataFrame([
             ("Produksi Budidaya", "Volume hasil budidaya pembesaran seluruh komoditas", "ton", "Arus (dijumlahkan antar tahun)",
              "KKP · Pembesaran", f"{nw('total_pembesaran')} wilayah. Rumput laut bervolume sangat besar"),
-            ("Nilai Produksi", "Nilai rupiah hasil budidaya menurut BPS", "Rp juta", "Arus", "BPS Jatim",
-             "Hanya tersedia untuk tahun tertentu (lihat tab Ketersediaan Data)"),
+            ("Nilai Produksi", "Nilai rupiah hasil budidaya", "Rp juta", "Arus", "KKP Pembesaran; BPS Jatim",
+             "Tahun tanpa data BPS dilengkapi dari KKP Pembesaran; keduanya selaras pada tahun yang sama"),
             ("Produksi menurut Media", "Volume produksi per media budidaya (kolam, tambak, laut, dll.)", "ton", "Arus",
              "OpenData Jatim", f"Hanya {nw('produksi_ton')} wilayah; angka berbeda dari Produksi Budidaya karena sumber & cakupan berbeda"),
             ("Rumah Tangga Perikanan (RTP)", "Rumah tangga yang mengusahakan budidaya", "RTP",
@@ -2475,6 +2902,18 @@ if pi == 7:
             ("Volume benih", "Jumlah benih yang dihasilkan unit pembenihan", "ribu ekor", "Arus", "KKP · Pembenihan", ""),
             ("Volume ikan hias", "Jumlah ikan hias yang dihasilkan", "ekor", "Arus", "KKP · Ikan hias", ""),
         ], columns=["Variabel", "Arti", "Satuan", "Jenis", "Sumber", "Catatan"])
+        kamus.insert(5, "Tahun data", [
+            yrs_of(("kkp_pembesaran", "produksi_ton"), ("bps_kegiatan", "produksi_ton")) or "-",
+            yrs_of(("kkp_pembesaran", "nilai_rp_juta"), ("bps_nilai", "nilai_rp")) or "-",
+            yrs_of(("jumlah", "produksi_ton")) or "-",
+            yrs_of(("jumlah", "rtp")) or "-",
+            yrs_of(("pembudidaya", None)) or "-",
+            yrs_of(("luas", None)) or "-",
+            "-", "-", "-",
+            periode(cluster_years) if cluster_years else "-",
+            yrs_of(("kkp_pembenihan", None)) or "-",
+            yrs_of(("kkp_ikan_hias", None)) or "-",
+        ])
         table(kamus)
         st.download_button("Unduh kamus data (CSV)", kamus.to_csv(index=False).encode(), "kamus_data.csv", "text/csv")
     with t_sumber:
@@ -2504,20 +2943,26 @@ if pi == 7:
                 row[str(y)] = f"✓ {n_}" if y in VALID[m] else (f"! {n_}" if n_ else "—")
             rows.append(row)
         table(pd.DataFrame(rows))
-        st.caption("✓ = ditampilkan (angka = jumlah wilayah yang datanya ada) · ! = ada data tetapi belum lengkap, disembunyikan · — = tidak ada data.")
+        st.caption("✓ = ditampilkan · ! = nilai positif ada, tetapi belum lolos ambang tampilan · angka = jumlah wilayah bernilai > 0 · — = tidak ada nilai > 0.")
         rw = DB.get("raw_budidaya")
         if rw is not None and len(rw) and {"sumber", "metrik", "tahun", "nilai"} <= set(rw.columns):
             subhead("Data mentah di database (termasuk tahun yang belum masuk analisis)")
-            rg = rw.assign(nol=(rw.nilai.fillna(0) == 0)).groupby(["sumber", "metrik", "tahun"]).agg(
-                n=("nilai", "size"), nol=("nol", "mean")).reset_index()
-            rg["sel"] = [("!" if z >= .5 else "✓") + f" {n}" + (f" · {z * 100:.0f}% nol" if z >= .5 else "")
-                         for n, z in zip(rg.n, rg.nol)]
+            raw_values = rw.assign(_nilai=pd.to_numeric(rw["nilai"], errors="coerce"))
+            rg = raw_values.groupby(["sumber", "metrik", "tahun"]).agg(
+                n=("nilai", "size"), tersedia=("_nilai", "count"),
+                nol=("_nilai", lambda values: values.eq(0).sum())).reset_index()
+            rg["sel"] = [
+                f"{int(n)} baris · {int(available)} terisi"
+                + (f" · {int(n - available)} kosong" if n > available else "")
+                + (f" · {zero / available * 100:.0f}% nol" if available else "")
+                for n, available, zero in zip(rg.n, rg.tersedia, rg.nol)
+            ]
             pv = rg.pivot_table(index=["sumber", "metrik"], columns="tahun", values="sel", aggfunc="first").fillna("—").reset_index()
             pv["sumber"] = pv.sumber.map(lambda s_: SRC_DB.get(s_, s_))
             pv["metrik"] = pv.metrik.map(lambda m_: METRIK_NAME.get(m_, m_))
             pv.columns = [str(c) for c in pv.columns]
             table(pv.rename(columns={"sumber": "Dataset", "metrik": "Variabel"}))
-            st.caption("Angka = jumlah baris. ! = sebagian besar nilainya nol (data tahun tersebut belum terisi).")
+            st.caption("Jumlah baris, nilai terisi, dan proporsi nol ditampilkan terpisah. Nol adalah nilai tercatat, belum tentu data hilang; pastikan maknanya pada definisi sumber.")
         alasan = [f"**{LABEL[m]}** {y}: {w}" for m in METS_UI for y, w in GATE_WHY[m].items()]
         if alasan:
             subhead("Alasan tahun disembunyikan")
@@ -2535,7 +2980,7 @@ if pi == 7:
                                   f"dan totalnya minimal {GATE_MIN_TOT * 100:.0f}% dari median tahun lain, agar data yang belum lengkap tidak terbaca "
                                   "sebagai penurunan nyata. Ini hanya penyaring tampilan."),
             ("Mengapa Ada Beberapa Angka Produksi?", "<i>Produksi Budidaya (pembesaran)</i> berasal dari KKP, <i>Produksi menurut Media</i> dari "
-                                                     "OpenData Jatim, dan <i>Nilai Produksi</i> dari BPS. Sumbernya berbeda sehingga tidak dijumlahkan "
+                                                     "OpenData Jatim, dan <i>Nilai Produksi</i> dari KKP Pembesaran (dilengkapi BPS Jatim). Sumber dan cakupan berbeda sehingga tidak dijumlahkan "
                                                      "atau dibandingkan langsung. Harga per kg hanya dihitung dari volume dan nilai yang sama sumbernya."),
             ("Tipologi Wilayah", "K-Means pada produksi, RTP, pembudidaya, luas lahan, dan produksi pembesaran (distandarkan, lalu PCA 2 dimensi). "
                                  "Nama tipologi berasal dari aturan ambang. Hanya wilayah-tahun dengan kelima variabel lengkap yang terklasifikasi."),
