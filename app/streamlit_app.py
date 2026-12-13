@@ -1990,8 +1990,10 @@ if pi == 2:
                     note_warn("Evaluasi tidak memiliki tepat satu baris k terpilih (kolom `dipilih`). "
                                "Jalankan ulang proses klasterisasi untuk memperbarui hasil evaluasi.")
             else:
-                st.caption("Metrik evaluasi klasterisasi belum tersedia.")
-
+                from src.config import REPORT_DIR
+                _p = Path(REPORT_DIR) / "clustering_eval.csv"
+                st.caption(f"DEBUG path={_p} | ada={_p.exists()} | kolom={list(ev.columns) if ev is not None else None}")
+                st.caption(f"DEBUG isi folder Output: {sorted(x.name for x in _p.parent.parent.iterdir()) if _p.parent.parent.exists() else 'folder tidak ada'}")
 
 # ============================================================ 4. KOMODITAS & NILAI
 if pi == 3:
