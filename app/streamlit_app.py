@@ -1803,6 +1803,8 @@ if pi == 2:
             ("luas_lahan_ha", "luas lahan", "ha"),
         )
         for cluster_id in ids:
+            if cluster_id in special_ids:
+                continue
             cluster_rows = d[d.klaster == cluster_id]
             other_rows = d[d.klaster != cluster_id]
             if other_rows.empty:
