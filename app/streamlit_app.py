@@ -1738,7 +1738,7 @@ if pi == 2:
         special_ids = set(d.loc[special_mask, "klaster"].unique())
         special_regions = sorted(d.loc[special_mask, "kabupaten"].dropna().astype(str).unique())
         insight(f"<b>Tipologi wilayah {ty}:</b> {n_cl} dari {n_total} wilayah terklasifikasi dalam "
-                f"{len(ids)} tipologi, berdasarkan indikator produksi, rumah tangga perikanan (RTP), jumlah pembudidaya, luas lahan, dan hasil pembesaran. "
+                f"{len(ids)} tipologi, berdasarkan produksi, jumlah pembudidaya, harga, keragaman komoditas, serta proporsi kolam dan tambak (segmen khusus dipisahkan lebih dulu). "
                 "Warna yang sama menunjukkan kemiripan karakteristik, bukan kedekatan geografis.")
         if CL["uncl"]:
             insight(f"<b>{len(CL['uncl'])} wilayah belum masuk klaster</b> pada {ty} karena datanya belum lengkap "
