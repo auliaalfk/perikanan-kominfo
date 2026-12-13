@@ -1729,6 +1729,8 @@ if pi == 2:
                     "Pilih salah satu tahun tersebut, atau perbarui data di menu Upload Data.", warn=True)
             st.stop()
         d, names = CL["df"], CL["names"]
+        d = d.drop(columns="luas_lahan_ha", errors="ignore")
+        CL["prof"] = CL["prof"].drop(columns="luas_lahan_ha", errors="ignore")
         ids = sorted(names)
         cmap = {names[i]: CAT_LIVELY[i % len(CAT_LIVELY)] for i in ids}
         n_total = feat_raw[feat_raw.tahun == ty].kabupaten.nunique()
