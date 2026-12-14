@@ -1739,12 +1739,10 @@ if pi == 2:
             "outlier struktural", case=False, na=False)
         special_ids = set(d.loc[special_mask, "klaster"].unique())
         special_regions = sorted(d.loc[special_mask, "kabupaten"].dropna().astype(str).unique())
-        insight(f"<b>Tipologi wilayah {ty}:</b> {n_cl} dari {n_total} wilayah terklasifikasi dalam "
-                f"{len(ids)} tipologi, berdasarkan produksi, jumlah pembudidaya, harga, keragaman komoditas, serta proporsi kolam dan tambak (segmen khusus dipisahkan lebih dulu). "
-                "Warna yang sama menunjukkan kemiripan karakteristik, bukan kedekatan geografis.")
+        insight(f"<b>Tipologi wilayah {ty}:</b> {n_cl} dari {n_total} kabupaten/kota masuk ke {len(ids)} tipologi. "
+                "Pengelompokan memakai produksi, jumlah pembudidaya, harga, keragaman komoditas, serta porsi kolam dan tambak.")
         if CL["uncl"]:
             insight(f"<b>{len(CL['uncl'])} wilayah belum masuk klaster</b> pada {ty} karena datanya belum lengkap "
-                    f"(salah satu/lebih dari: produksi menurut media, RTP, pembudidaya, luas lahan, produksi pembesaran kosong): "
                     f"<b>{', '.join(CL['uncl'])}</b>.<br>", warn=True)
         vk = "total_pembesaran" if "total_pembesaran" in CL["prof"] else CL["prof"].columns[0]
         cluster_eval = read_report("clustering_eval.csv")
@@ -1757,8 +1755,8 @@ if pi == 2:
         if not main_sizes.empty:
             largest_id = main_sizes.idxmax()
             largest_n = int(main_sizes.loc[largest_id])
-            summary = (f"Kelompok dengan jumlah wilayah terbanyak adalah <b>{_esc(str(names[largest_id]))}</b> "
-                       f"({largest_n} dari {n_cl} wilayah terklasifikasi, {largest_n / max(n_cl, 1):.0%}).")
+            summary = (f"Kelompok terbesar adalah <b>{_esc(str(names[largest_id]))}</b> "
+                       f"({largest_n} wilayah, {largest_n / max(n_cl, 1):.0%}).")
             prod_col = next((c for c in ("total_pembesaran", "produksi_ton")
                              if c in CL["prof"] and CL["prof"][c].notna().any()), None)
             if prod_col:
@@ -1769,9 +1767,9 @@ if pi == 2:
                     prod_label = ("produksi pembesaran" if prod_col == "total_pembesaran"
                                   else "produksi menurut media")
                     prod_value = f"{float(prod_means.loc[productive_id]):,.0f}".replace(",", ".")
-                    summary += (f" Rata-rata {prod_label} tertinggi di antara {len(main_sizes)} kelompok utama tercatat pada "
+                    summary += (f" Rata-rata {prod_label} tertinggi di kelompok utama ada pada "
                                 f"<b>{_esc(str(names[productive_id]))}</b> "
-                                f"({prod_value} ton per kabupaten/kota).")
+                                f", yaitu {prod_value} ton per kabupaten/kota.")
             insight(f"<b>Ringkasan hasil {ty}:</b> {summary}")
 
         if selected_eval is not None and len(selected_eval) == 1:
@@ -1779,16 +1777,15 @@ if pi == 2:
             silhouette = float(chosen_eval["silhouette"])
             silhouette_label = f"{silhouette:.3f}".replace(".", ",")
             if silhouette > 0.5:
-                separation = "pemisahan antarkelompok relatif jelas"
+                separation = "batas antarkelompok cukup jelas"
             elif silhouette >= 0.25:
-                separation = "karakteristik sebagian wilayah masih beririsan"
+                separation = "batas antarkelompok tidak tajam dan sebagian wilayah punya ciri yang berdekatan"
             else:
-                separation = "pemisahan antarkelompok masih lemah"
-            quality = (f"Nilai silhouette <b>{silhouette_label}</b>; {separation}. "
-                       "Tipologi ini menggambarkan kemiripan umum, bukan batas kategori yang tegas.")
+                separation = "kelompok masih banyak tumpang tindih"
+            quality = f"Silhouette <b>{silhouette_label}</b>, artinya {separation}."
             if special_regions:
-                quality += (f" Terdapat {int(chosen_eval['k'])} kelompok utama dan segmen khusus untuk "
-                            f"<b>{_esc(', '.join(special_regions))}</b>.")
+                quality += (f" <b>{_esc(', '.join(special_regions))}</b> dipisahkan dari "
+                            f"{int(chosen_eval['k'])} kelompok utama.")
             insight(f"<b>Catatan interpretasi:</b> {quality}")
 
         largest_cluster = max(ids, key=lambda i: int(CL["sizes"].loc[i]))
@@ -1834,9 +1831,7 @@ if pi == 2:
             majority_rows = d[d.klaster == largest_cluster]
             minority_names = ", ".join(minority_rows.kabupaten.head(4))
             insight_items.append(
-                f"**Kelompok {names[smallest_cluster]} hanya berisi {smallest_count} wilayah**"
-                f" ({minority_names}). Anggota yang sedikit tidak berarti wilayahnya berkinerja buruk; "
-                "karakternya berbeda dari mayoritas."
+                f"**{names[smallest_cluster]}** hanya beranggotakan {smallest_count} wilayah ({minority_names})."
             )
             minority_rtp = pd.to_numeric(minority_rows["rtp"], errors="coerce").mean()
             majority_rtp = pd.to_numeric(majority_rows["rtp"], errors="coerce").mean()
@@ -1845,11 +1840,8 @@ if pi == 2:
             if (pd.notna(minority_rtp) and pd.notna(majority_rtp) and majority_rtp > 0
                     and pd.notna(minority_output) and pd.notna(majority_output) and majority_output > 0):
                 insight_items.append(
-                    f"**Perbandingan RTP dan produksi menunjukkan pola berbeda:** di kelompok "
-                    f"{names[smallest_cluster]}, RTP rata-rata {minority_rtp / majority_rtp:.1f} kali kelompok "
-                    f"terbanyak, sementara produksi pembesaran {minority_output / majority_output:.1f} kali. "
-                    "Periksa luas lahan dan komoditas untuk memahami selisihnya; ini belum membuktikan "
-                    "produktivitas per RTP."
+                    f"Di kelompok **{names[smallest_cluster]}**, rata-rata RTP {minority_rtp / majority_rtp:.1f} kali "
+                    f"kelompok terbesar, sedangkan pembesarannya {minority_output / majority_output:.1f} kali."
                 )
                 has_cross_metric_comparison = True
         if profile_differences and not has_cross_metric_comparison:
@@ -1857,15 +1849,13 @@ if pi == 2:
                 profile_differences, key=lambda item: item[0]
             )
             if other_mean > 0 and cluster_mean != other_mean:
-                difference_pct = abs(cluster_mean - other_mean) / other_mean * 100
-                direction = "lebih tinggi" if cluster_mean > other_mean else "lebih rendah"
-                difference_text = f"{difference_pct:.1f}% {direction}"
+                difference_text = f"sekitar {cluster_mean / other_mean:.1f}".replace(".", ",") + " kali"
             else:
-                difference_text = "berbeda"
+                difference_text = "berbeda dari"
             insight_items.append(
-                f"**Perbedaan terbesar ada pada {label}:** rata-rata {names[cluster_id]} "
-                f"{human(cluster_mean, unit=unit)}, {difference_text} dari tipologi lain "
-                f"({human(other_mean, unit=unit)}). Ini menjelaskan ciri kelompok, bukan peringkat kinerja."
+                f"**{names[cluster_id]}** paling menonjol pada {label}: rata-rata "
+                f"{human(cluster_mean, unit=unit)}, {difference_text} kelompok lain "
+                f"({human(other_mean, unit=unit)})."
             )
         if CL["uncl"]:
             insight_items.append(
@@ -1879,8 +1869,8 @@ if pi == 2:
         insight_section(
             f"Tahun {ty}; angka kelompok dihitung dari wilayah yang berhasil diklasifikasikan.",
             insight_items,
-            "RTP dan produksi berasal dari sumber/definisi berbeda. Jangan menafsirkan perbandingannya sebagai "
-            "produktivitas tanpa menyamakan cakupan dan definisi.",
+            ("RTP dan pembesaran berasal dari sumber berbeda, jadi perbandingannya belum menunjukkan produktivitas."
+             if has_cross_metric_comparison else None),
         )
 
         cols = st.columns(len(ids))
@@ -1980,12 +1970,10 @@ if pi == 2:
                     if n_main_ty < k_chosen:
                         st.caption(f"Tahun {ty} hanya memuat {n_main_ty} dari {k_chosen} klaster utama karena sebagian klaster "
                                    "hanya beranggotakan wilayah-tahun lain (klasterisasi dilakukan serentak untuk semua tahun).")
-                    st.caption("Metode: variabel distandarkan, direduksi dengan PCA 2 dimensi, lalu dikelompokkan dengan K-Means. "
-                               "Nama tipologi ditentukan oleh aturan ambang pada proses klasterisasi.")
-                    st.caption("Pemilihan k mempertimbangkan ukuran minimum klaster dan stabilitas bootstrap; "
-                               "dari kandidat yang lolos dipilih k terbesar yang silhouette-nya masih dalam toleransi "
-                               "terhadap skor tertinggi. Evaluasi dilakukan pada ruang fitur penuh; PCA 2D hanya "
-                               "digunakan untuk visualisasi.")
+                    st.caption("Enam fitur (produksi, pembudidaya, harga, keragaman komoditas, porsi kolam, dan porsi tambak) "
+                               "distandarkan, lalu dikelompokkan dengan K-Means. Nama tipologi ditentukan dari profil tiap klaster.")
+                    st.caption("Nilai k diambil dari kandidat yang klaster terkecilnya cukup besar dan stabil saat diuji ulang "
+                               "(bootstrap), yaitu k terbesar dengan Silhouette mendekati nilai tertinggi.")
                 else:
                     note_warn("Evaluasi tidak memiliki tepat satu baris k terpilih (kolom `dipilih`). "
                                "Jalankan ulang proses klasterisasi untuk memperbarui hasil evaluasi.")
@@ -2988,8 +2976,8 @@ if pi == 7:
             ("Mengapa Ada Beberapa Angka Produksi?", "<i>Produksi Budidaya (pembesaran)</i> berasal dari KKP, <i>Produksi menurut Media</i> dari "
                                                      "OpenData Jatim, dan <i>Nilai Produksi</i> dari KKP Pembesaran (dilengkapi BPS Jatim). Sumber dan cakupan berbeda sehingga tidak dijumlahkan "
                                                      "atau dibandingkan langsung. Harga per kg hanya dihitung dari volume dan nilai yang sama sumbernya."),
-            ("Tipologi Wilayah", "K-Means pada produksi, RTP, pembudidaya, luas lahan, dan produksi pembesaran (distandarkan, lalu PCA 2 dimensi). "
-                                 "Nama tipologi berasal dari aturan ambang. Hanya wilayah-tahun dengan kelima variabel lengkap yang terklasifikasi."),
+            ("Tipologi Wilayah", "K-Means pada produksi pembesaran, jumlah pembudidaya, harga, keragaman komoditas, serta porsi "
+                                 "kolam dan tambak. Wilayah yang cirinya sangat berbeda dipisahkan sebagai segmen khusus."),
             ("Proyeksi & Simulasi (model regresi)", "Model Linear, Ridge, dan Lasso dibandingkan; model terbaik dipilih dari validasi silang. "
                                  "Hasilnya bersifat statistik, bukan sebab-akibat."),
             ("Peta", "Peta ditampilkan sebagai choropleth bila data batas wilayah kabupaten/kota tersedia; jika tidak, dipakai peta titik "
