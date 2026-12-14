@@ -954,6 +954,33 @@ def _filter_years():
 YEARS_FILTER = _filter_years() if has_data else []
 
 
+GRUP_KOM = {"RUMPUT LAUT": "rumput_laut", "UDANG": "udang", "UDANG LAINNYA": "udang", "UDANG VANAME": "udang",
+            "UDANG WINDU": "udang", "BANDENG": "bandeng", "LELE": "lele", "NILA": "nila", "GURAMI": "gurami",
+            "GURAME": "gurami", "GURAME; GURAMI": "gurami", "PATIN": "patin", "MAS": "mas"}
+
+
+def fitur_klaster(ty):
+    """Harga, keragaman (Shannon), serta porsi kolam dan tambak per kabupaten, untuk tabel anggota tipologi."""
+    k = usable(fact[(fact.sumber == "kkp_pembesaran") & (fact.tahun == ty)])
+    tot = k.groupby(["kabupaten", "metrik"])["nilai"].sum(min_count=1).unstack("metrik")
+    tot = tot.reindex(columns=["produksi_ton", "nilai_rp_juta"])
+    out = pd.DataFrame(index=sorted(feat_raw.kabupaten.unique()))
+    out["harga"] = tot.nilai_rp_juta * 1000 / tot.produksi_ton.where(tot.produksi_ton > 0)
+
+    v = k[(k.metrik == "produksi_ton") & k.komoditas.notna() & (k.nilai > 0)]
+    grup = v.komoditas.str.upper().str.strip().map(GRUP_KOM).fillna("lainnya")
+    g = v.groupby(["kabupaten", grup])["nilai"].sum()
+    p = g / g.groupby(level=0).transform("sum")
+    out["shannon"] = -(p * np.log(p)).groupby(level=0).sum()
+
+    j = usable(fact[(fact.sumber == "jumlah") & (fact.metrik == "produksi_ton") & fact.jenis_budidaya.notna()])
+    j = j.groupby(["kabupaten", j.jenis_budidaya.str.upper().str.strip()])["nilai"].sum().unstack(fill_value=0)
+    share = j.div(j.sum(axis=1).where(j.sum(axis=1) > 0), axis=0)
+    for col, nama in (("h_kolam", "KOLAM"), ("h_tambak", "TAMBAK")):
+        out[col] = share[nama] if nama in share else np.nan
+    return out
+
+
 def get_cluster(ty):
     if ty not in cluster_years:
         return None
@@ -1937,9 +1964,15 @@ if pi == 2:
                        ("pembudidaya", "Pembudidaya"), ("rtp", "RTP"), ("luas_lahan_ha", "Luas (ha)")):
             if c_ in mem and mem[c_].notna().any():
                 out[n_] = mem[c_].round(0).map(lambda x: "-" if pd.isna(x) else f"{x:,.0f}").values
+        fit = fitur_klaster(ty)
+        for c_, n_, f_ in (("harga", "Harga (Rp/kg)", "{:,.0f}"), ("shannon", "Keragaman (Shannon)", "{:.2f}"),
+                           ("h_kolam", "Porsi Kolam", "{:.0%}"), ("h_tambak", "Porsi Tambak", "{:.0%}")):
+            out[n_] = fit[c_].reindex(mem.kabupaten).map(lambda x: "-" if pd.isna(x) else f_.format(x)).values
         table(out)
         if CL["uncl"]:
             st.markdown("**Wilayah belum terklasifikasi:** " + ", ".join(CL["uncl"]))
+        st.caption(f"Harga dan keragaman dihitung dari data {ty}. Porsi kolam dan tambak dihitung dari gabungan seluruh tahun, "
+                   "sama seperti yang dipakai saat pengelompokan.")
         with st.expander("Detail metodologi (untuk analis)"):
             ev = cluster_eval
             if ev is not None and {"k", "silhouette"}.issubset(ev.columns):
